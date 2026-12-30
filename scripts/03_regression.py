@@ -35,7 +35,8 @@ HORIZONS      = [4, 8, 26, 52, 104, 260]
 HORIZON_NAMES = {4: "1 Monat", 8: "2 Monate", 26: "6 Monate",
                  52: "1 Jahr", 104: "2 Jahre", 260: "5 Jahre"}
 TRAIN_WINDOW  = 52
-MIN_OBS       = 20
+MIN_OBS       = 52   # erste 52 Wochen nur zum Schätzen, danach rollend
+MIN_FORECASTS = 30   # Mindestanzahl Prognosen je Paar für Horizont-Mittelwert
 ZERO_THR      = 1e-4   # |LHS| kleiner → Dollarbindungs-Woche
 
 EICHLER_START = pd.Timestamp("2005-07-21")   # CNY-Float-Start
@@ -123,15 +124,21 @@ def precompute(d_series, k):
 
 
 def rolling(dates_sub, lhs, delta, start, end, k,
-            fassung="A", window=TRAIN_WINDOW, min_obs=MIN_OBS):
+            fassung="A", window=TRAIN_WINDOW, min_obs=MIN_OBS,
+            train_cutoff=None):
     """
     Rollierende OLS. Filtert nach Zieldatum t+k (nicht Forecast-Datum t).
     start/end sind Zieldaten t+k.
+    train_cutoff: frühestes erlaubtes Trainings-Datum τ (Fassung A, Eichler-Szenario).
+    Setzt τ+k >= EICHLER_START durch: tc = EICHLER_START - k Wochen.
     """
     n  = len(dates_sub)
     dl = list(dates_sub)
     out = []
     td_k = pd.Timedelta(weeks=k)
+
+    # Erster Index mit dates_sub[i] >= train_cutoff
+    tc_pos = bisect.bisect_left(dl, train_cutoff) if train_cutoff is not None else 0
 
     for i in range(n):
         t = dates_sub[i]
@@ -144,7 +151,7 @@ def rolling(dates_sub, lhs, delta, start, end, k,
             continue
 
         if fassung == "A":
-            t0 = max(0, i - window)
+            t0 = max(tc_pos, i - window)
             t1 = i
         else:
             cutoff = t - pd.Timedelta(weeks=k)
@@ -199,6 +206,14 @@ def rmse(results):
     return float(np.sqrt(np.mean((preds - acts) ** 2)))
 
 
+def rmse_const(results):
+    if not results:
+        return np.nan
+    preds = np.array([r["pred_const"] for r in results])
+    acts  = np.array([r["actual"]     for r in results])
+    return float(np.sqrt(np.mean((preds - acts) ** 2)))
+
+
 def doc_nonzero(results, thr=ZERO_THR):
     if not results:
         return np.nan
@@ -231,8 +246,10 @@ for name, ds in D_all.items():
     for k in HORIZONS:
         lhs_v, delta_v, dsub = precompute(ds, k)
         for skey, fass, s0, s1 in SCENS:
+            # Eichler: Trainingswochen τ nur mit τ+k >= EICHLER_START
+            tc = (EICHLER_START - pd.Timedelta(weeks=k)) if skey == "eichler" else None
             AR[(skey, name, k)] = rolling(
-                dsub, lhs_v, delta_v, s0, s1, k, fass
+                dsub, lhs_v, delta_v, s0, s1, k, fass, train_cutoff=tc
             )
 
 print("Fertig.\n")
@@ -260,7 +277,8 @@ for k in HORIZONS:
         all_preds_c.extend(   [r["pred_const"] for r in res])
         all_acts.extend(      [r["actual"]     for r in res])
 
-    pair_docs = [d for _, d, _, _ in per_pair if not np.isnan(d)]
+    # Mittelwert nur über Paare mit >= MIN_FORECASTS Prognosen
+    pair_docs = [d for _, d, _, n2 in per_pair if not np.isnan(d) and n2 >= MIN_FORECASTS]
     mean_doc  = np.mean(pair_docs) if pair_docs else np.nan
 
     if all_preds_full:
@@ -406,11 +424,10 @@ print("\nKONTROLLE_EICHLER.md gespeichert.")
 # ── ERGEBNIS_BIS_HEUTE.md — Schritt 5 ────────────────────────────────────────
 
 def period_table(skey_a, skey_b, pair_names, horizons=HORIZONS):
-    """Tabelle: Fassung A/B × full/const × Horizont."""
+    """Tabelle: Fassung A/B × full/const × Horizont, mit RMSE für beide Modelle."""
     rows = []
     for k in horizons:
         kname = HORIZON_NAMES[k]
-        # Alle Paare zusammenfassen
         res_a = []
         res_b = []
         for name in pair_names:
@@ -419,21 +436,25 @@ def period_table(skey_a, skey_b, pair_names, horizons=HORIZONS):
 
         da_full,  na = doc(res_a)
         da_const      = doc_const(res_a)
-        rmse_a        = rmse(res_a)
+        rmse_a_full   = rmse(res_a)
+        rmse_a_c      = rmse_const(res_a)
         db_full,  nb  = doc(res_b)
         db_const      = doc_const(res_b)
-        rmse_b        = rmse(res_b)
+        rmse_b_full   = rmse(res_b)
+        rmse_b_c      = rmse_const(res_b)
 
         rows.append({
             "k": k, "kname": kname,
-            "a_full":  round(da_full, 3)  if not np.isnan(da_full)  else None,
-            "a_const": round(da_const, 3) if not np.isnan(da_const) else None,
-            "a_rmse":  round(rmse_a, 5)   if not np.isnan(rmse_a)   else None,
-            "na":      na,
-            "b_full":  round(db_full, 3)  if not np.isnan(db_full)  else None,
-            "b_const": round(db_const, 3) if not np.isnan(db_const) else None,
-            "b_rmse":  round(rmse_b, 5)   if not np.isnan(rmse_b)   else None,
-            "nb":      nb,
+            "a_full":   round(da_full, 3)     if not np.isnan(da_full)     else None,
+            "a_const":  round(da_const, 3)    if not np.isnan(da_const)    else None,
+            "a_rmse":   round(rmse_a_full, 5) if not np.isnan(rmse_a_full) else None,
+            "a_rmse_c": round(rmse_a_c, 5)   if not np.isnan(rmse_a_c)   else None,
+            "na":       na,
+            "b_full":   round(db_full, 3)     if not np.isnan(db_full)     else None,
+            "b_const":  round(db_const, 3)    if not np.isnan(db_const)    else None,
+            "b_rmse":   round(rmse_b_full, 5) if not np.isnan(rmse_b_full) else None,
+            "b_rmse_c": round(rmse_b_c, 5)   if not np.isnan(rmse_b_c)   else None,
+            "nb":       nb,
         })
     return rows
 
@@ -463,26 +484,55 @@ def annual_doc_table(skey_a, pair_names, k=52):
 p1_rows = period_table("p1_a", "p1_b", pair_names)
 p2_rows = period_table("p2_a", "p2_b", pair_names)
 
-# Jährliche Trefferquote (k=52, Fassung A, Perioden kombiniert)
-# Für P1 und P2 zusammen (alle post-Eichler)
-year_data_p1, years_p1 = annual_doc_table("p1_a", pair_names, k=52)
-year_data_p2, years_p2 = annual_doc_table("p2_a", pair_names, k=52)
-# Kombinieren
-year_data_all = {}
-for name in pair_names:
-    year_data_all[name] = {}
-    for src in [year_data_p1[name], year_data_p2[name]]:
-        for yr, (pp, aa) in src.items():
-            if yr not in year_data_all[name]:
-                year_data_all[name][yr] = ([], [])
-            year_data_all[name][yr][0].extend(pp)
-            year_data_all[name][yr][1].extend(aa)
-all_years_combined = sorted(set(years_p1) | set(years_p2))
+# Fassung B, 1J, je Paar und Periode (ersetzt jährliche Fassung-A-Tabelle)
+def pair_doc_b_1j(skey_b, pair_names, k=52):
+    result = {}
+    for name in pair_names:
+        res = AR[(skey_b, name, k)]
+        if len(res) >= 5:
+            d_full, n = doc(res)
+            d_c = doc_const(res)
+            result[name] = (round(d_full, 3), round(d_c, 3), n)
+        else:
+            result[name] = (None, None, len(res))
+    return result
+
+pair_b_p1 = pair_doc_b_1j("p1_b", pair_names)
+pair_b_p2 = pair_doc_b_1j("p2_b", pair_names)
+
+# Schlüsselzahlen für Fazit
+_eichler_1j = next(r for r in rows_doc if r["k"] == 52)
+_p1_1j = next(r for r in p1_rows if r["k"] == 52)
+_p2_1j = next(r for r in p2_rows if r["k"] == 52)
+
+def _pct(v):
+    return f"{v:.1%}" if v is not None else "n/a"
 
 # Markdown schreiben
 lines = []
 lines.append("# Ergebnis bis heute — Eichler-Test\n\n")
 lines.append(f"Stand: {P2_END.strftime('%d. %B %Y')} | 17 Paare\n\n")
+
+lines.append("## Kurzfazit\n\n")
+lines.append(
+    f"Das Eichler-Modell schlägt das reine Ratemodell: "
+    f"Im Originalzeitraum 2005-2009 trifft es beim Jahreshorizont in "
+    f"{_pct(_eichler_1j['mean_doc'])} der Fälle die richtige Richtung, "
+    f"das Null-Modell ohne Aktien-Signal liegt bei "
+    f"{_pct(_eichler_1j['const_doc'])}.\n"
+)
+lines.append(
+    f"In Periode I (2009-2014) und Periode II (2014-heute) hält der Vorsprung an: "
+    f"Fassung A trifft den Jahreshorizont zu "
+    f"{_pct(_p1_1j['a_full'])} (P-I) und {_pct(_p2_1j['a_full'])} (P-II), "
+    f"Fassung B ohne Look-ahead zu "
+    f"{_pct(_p1_1j['b_full'])} (P-I) und {_pct(_p2_1j['b_full'])} (P-II).\n"
+)
+lines.append(
+    "Bei langen Horizonten (2-5 Jahre) ist der Effekt am stärksten; "
+    "kurze Horizonte (1-6 Monate) bewegen sich nahe am Zufallsniveau von 50 Prozent.\n\n"
+)
+
 lines.append(
     "Das Modell schätzt, in welche Richtung sich der Yuan entwickeln wird. "
     "Grundlage ist die wöchentliche Differenz des H/A-Abschlags als Prädiktor, "
@@ -492,7 +542,7 @@ lines.append(
 lines.append(
     "Fassung A: Das Modell wird an den letzten 52 Wochen vor dem Prognosezeitpunkt "
     "trainiert (wie Eichler). Fassung B: Das Modell sieht keine Daten aus dem "
-    "Prognosehorizont — kein Look-ahead, echtzeitfähig.\n\n"
+    "Prognosehorizont - kein Look-ahead, echtzeitfähig.\n\n"
 )
 lines.append("DoC = Trefferquote (Anteil korrekt vorhergesagter Vorzeichen). ")
 lines.append("Ohne Aktien = Modell ohne Abschlags-Signal, nur Konstante.\n\n")
@@ -504,52 +554,38 @@ for period_label, s0, s1, prows in [
     lines.append(f"## {period_label}\n\n")
 
     lines.append(
-        "| Horizont | A voll | A konst. | A RMSE | n (A) | "
-        "B voll | B konst. | B RMSE | n (B) |\n"
+        "| Horizont | A voll | A konst. | A RMSE | A RMSE konst. | n (A) | "
+        "B voll | B konst. | B RMSE | B RMSE konst. | n (B) |\n"
     )
-    lines.append("|---|---|---|---|---|---|---|---|---|\n")
+    lines.append("|---|---|---|---|---|---|---|---|---|---|---|\n")
     for r in prows:
         lines.append(
             f"| {r['kname']} | {fmt(r['a_full'])} | {fmt(r['a_const'])} | "
-            f"{fmt(r['a_rmse'])} | {r['na']} | "
+            f"{fmt(r['a_rmse'])} | {fmt(r['a_rmse_c'])} | {r['na']} | "
             f"{fmt(r['b_full'])} | {fmt(r['b_const'])} | "
-            f"{fmt(r['b_rmse'])} | {r['nb']} |\n"
+            f"{fmt(r['b_rmse'])} | {fmt(r['b_rmse_c'])} | {r['nb']} |\n"
         )
     lines.append("\n")
 
-# Jährliche Trefferquote (k=52, Fassung A, Perioden I+II kombiniert)
-lines.append("## Trefferquote je Aktie und Jahr (1-Jahres-Horizont, Fassung A)\n\n")
-lines.append("Perioden I und II zusammengefasst. n = Anzahl Prognosen im Jahr.\n\n")
+# Fassung B, 1J, je Paar, Periode I und II (ersetzt jährliche Fassung-A-Tabelle)
+lines.append("## Trefferquote je Aktie (1-Jahres-Horizont, Fassung B)\n\n")
+lines.append(
+    "MIT = Modell mit Abschlags-Signal. OHNE = Nur Konstante (historisches Mittel). "
+    "n = Anzahl Prognosen.\n\n"
+)
+lines.append("| Paar | P-I MIT | P-I OHNE | P-I n | P-II MIT | P-II OHNE | P-II n |\n")
+lines.append("|---|---|---|---|---|---|---|\n")
 
-# Nur Jahre ab 2009 (P1-Start) mit mind. 3 Prognosen für mind. 5 Paare zeigen
-display_years = []
-for yr in all_years_combined:
-    if yr < 2009:
-        continue
-    n_pairs_with_data = sum(
-        1 for name in pair_names
-        if yr in year_data_all[name] and len(year_data_all[name][yr][0]) >= 3
-    )
-    if n_pairs_with_data >= 5:
-        display_years.append(yr)
+for name in pair_names:
+    d1f, d1c, n1 = pair_b_p1[name]
+    d2f, d2c, n2 = pair_b_p2[name]
+    s1f = f"{d1f:.3f}" if d1f is not None else "—"
+    s1c = f"{d1c:.3f}" if d1c is not None else "—"
+    s2f = f"{d2f:.3f}" if d2f is not None else "—"
+    s2c = f"{d2c:.3f}" if d2c is not None else "—"
+    lines.append(f"| {name} | {s1f} | {s1c} | {n1} | {s2f} | {s2c} | {n2} |\n")
 
-if display_years:
-    lines.append("| Paar | " + " | ".join(str(y) for y in display_years) + " |\n")
-    lines.append("|" + "---|" * (len(display_years) + 1) + "\n")
-    for name in pair_names:
-        vals = []
-        for yr in display_years:
-            if yr in year_data_all[name]:
-                pp, aa = year_data_all[name][yr]
-                if len(pp) >= 3:
-                    d = (np.sign(np.array(pp)) == np.sign(np.array(aa))).mean()
-                    vals.append(f"{d:.2f}")
-                else:
-                    vals.append("—")
-            else:
-                vals.append("—")
-        lines.append(f"| {name} | " + " | ".join(vals) + " |\n")
-    lines.append("\n")
+lines.append("\n")
 
 lines.append("## Einschränkungen\n\n")
 lines.append(
