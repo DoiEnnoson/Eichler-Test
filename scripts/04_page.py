@@ -146,11 +146,8 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
 <div class="chart-wrap">
 <h2>{heading}</h2>
 <p class="subtitle">{subtitle}</p>
-<div id="chart"></div>
-</div>
-<script>
 {js}
-</script>
+</div>
 </body>
 </html>
 """
