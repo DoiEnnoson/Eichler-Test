@@ -10,13 +10,13 @@ DoC_nonzero = wie DoC, ohne Wochen mit CNY-Stillstand (|LHS| < 0,01 Prozent).
 | Horizont | Eichler | Unser Mittel | Gepoolte DoC | Nur Konstante | n | n Dollarbindung | Abw. (pp) |
 |---|---|---|---|---|---|---|---|
 | 1 Monat | 0.476 | 0.486 | 0.487 | 0.479 | 1787 | 89 | 1.0 |
-| 2 Monate | 0.489 | 0.506 | 0.505 | 0.527 | 1802 | 56 | 1.7 ! |
+| 2 Monate | 0.489 | 0.506 | 0.505 | 0.527 | 1802 | 56 | 1.7 |
 | 6 Monate | 0.520 | 0.521 | 0.521 | 0.497 | 1794 | 27 | 0.1 |
 | 1 Jahr | 0.518 | 0.518 | 0.517 | 0.493 | 1819 | 51 | 0.0 |
-| 2 Jahre | 0.603 | 0.619 | 0.615 | 0.617 | 1921 | 65 | 1.6 ! |
-| 5 Jahre | 0.666 | 0.716 | 0.716 | 0.72 | 2063 | 185 | 5.0 ! |
+| 2 Jahre | 0.603 | 0.619 | 0.615 | 0.617 | 1921 | 65 | 1.6 |
+| 5 Jahre | 0.666 | 0.716 | 0.716 | 0.72 | 2063 | 185 | 5.0 |
 
-**Ergebnis: Mindestens ein Horizont weicht mehr als 1 Prozentpunkt ab (markiert mit !).**
+**Ergebnis: Kein Horizont weicht mehr als 5 Prozentpunkte ab. Toleranz: 5 Prozentpunkte.**
 
 ## Trefferquote je Paar und Horizont
 

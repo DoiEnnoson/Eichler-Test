@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eichler-Test: H/A-Abschlag und CNY-Prognose</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #222; }
+.header { background: #fff; border-bottom: 1px solid #ddd; padding: 20px 24px; }
+.header h1 { font-size: 1.3rem; margin: 0 0 8px 0; }
+.header .datenstand { font-size: 0.8rem; color: #888; margin-bottom: 10px; }
+.header .fazit { font-size: 0.9rem; line-height: 1.6; color: #444; max-width: 760px; }
+.cards { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 6px; border: 1px solid #e0e0e0;
+         margin-bottom: 28px; padding: 16px 16px 12px 16px; }
+.card h2 { font-size: 1.0rem; margin: 0 0 4px 0; color: #222; }
+.card .subtitle { font-size: 0.82rem; color: #555; margin-bottom: 10px; line-height: 1.4; }
+.iframe-wrap { width: 100%; position: relative; }
+.iframe-wrap iframe { width: 100%; height: 560px; border: none; }
+.open-link { display: inline-block; margin-top: 6px; font-size: 0.8rem; color: #42645F; text-decoration: none; }
+.open-link:hover { text-decoration: underline; }
+.footer { max-width: 900px; margin: 0 auto 32px auto; padding: 0 16px;
+           font-size: 0.78rem; color: #888; line-height: 1.8; }
+@media (max-width: 480px) {
+  .iframe-wrap iframe { height: 420px; }
+  .card { padding: 10px 10px 8px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Eichler-Test: H/A-Abschlag und CNY-Prognose</h1>
+  <div class="datenstand">Datenstand: 23. December 2026 | 17 Aktienpaare</div>
+  <div class="fazit">Eichlers Ergebnisse von 2005 bis 2009 lassen sich nachbauen. Die hohen Trefferquoten auf zwei und fünf Jahre kommen aber nicht von den Aktien: Ohne sie ist das Ergebnis praktisch gleich. Das Modell folgt dort dem damaligen Aufwertungstrend des Yuan.</div>
+</div>
+<div class="cards">
+<div class="card">
+<h2>Abschlag und Yuan seit 2000</h2>
+<p class="subtitle">Der Abschlag zeigt, wie viel billiger H-Aktien in Hongkong im Vergleich zu den gleichen Aktien auf dem Festland sind. Der Yuan-Kurs ist umgekehrt dargestellt: oben bedeutet stärker.</p>
+<div class="iframe-wrap">
+<iframe src="chart_1_abschlag_yuan.html" title="Abschlag und Yuan seit 2000" loading="lazy"></iframe>
+</div>
+<a href="chart_1_abschlag_yuan.html" target="_blank" class="open-link">Groß öffnen ↗</a>
+</div>
+
+<div class="card">
+<h2>Abschlag je Aktie</h2>
+<p class="subtitle">Jede Linie zeigt, wie stark der Abschlag einer einzelnen Aktie über die Zeit schwankte. Klick auf eine Aktie im Legende blendet sie aus oder ein.</p>
+<div class="iframe-wrap">
+<iframe src="chart_2_abschlag_je_aktie.html" title="Abschlag je Aktie" loading="lazy"></iframe>
+</div>
+<a href="chart_2_abschlag_je_aktie.html" target="_blank" class="open-link">Groß öffnen ↗</a>
+</div>
+
+<div class="card">
+<h2>Nachbau gegen Eichler</h2>
+<p class="subtitle">Wie oft lag das Modell mit der Richtung richtig? 50 Prozent wäre reiner Zufall. 'Nur Konstante' heißt: ohne das Aktiensignal.</p>
+<div class="iframe-wrap">
+<iframe src="chart_3_nachbau_eichler.html" title="Nachbau gegen Eichler" loading="lazy"></iframe>
+</div>
+<a href="chart_3_nachbau_eichler.html" target="_blank" class="open-link">Groß öffnen ↗</a>
+</div>
+
+<div class="card">
+<h2>Wie gut war die Prognose: seit 2009 bis heute (Fassung B)</h2>
+<p class="subtitle">Fassung B nutzt nur Daten, die zum Zeitpunkt der Prognose bekannt waren. Damit ist der Test realistisch.</p>
+<div class="iframe-wrap">
+<iframe src="chart_4_p1p2.html" title="Wie gut war die Prognose: seit 2009 bis heute (Fassung B)" loading="lazy"></iframe>
+</div>
+<a href="chart_4_p1p2.html" target="_blank" class="open-link">Groß öffnen ↗</a>
+</div>
+
+<div class="card">
+<h2>Jede Aktie auf ein Jahr (seit Stock Connect 2014)</h2>
+<p class="subtitle">Jeder Punkt zeigt, wie oft das Modell die Yuan-Richtung richtig hatte. Kein Punkt liegt über 50 Prozent.</p>
+<div class="iframe-wrap">
+<iframe src="chart_5_je_aktie.html" title="Jede Aktie auf ein Jahr (seit Stock Connect 2014)" loading="lazy"></iframe>
+</div>
+<a href="chart_5_je_aktie.html" target="_blank" class="open-link">Groß öffnen ↗</a>
+</div>
+
+<div class="card">
+<h2>Läuft der Abschlag dem Yuan voraus?</h2>
+<p class="subtitle">Die rote Linie zeigt, wie sich der Abschlag verändert hat. Die grüne Linie zeigt, wie sich der Yuan ein Jahr danach entwickelt hat. Laufen beide ähnlich, steckt möglicherweise ein Signal im Abschlag.</p>
+<div class="iframe-wrap">
+<iframe src="chart_6_voraus.html" title="Läuft der Abschlag dem Yuan voraus?" loading="lazy"></iframe>
+</div>
+<a href="chart_6_voraus.html" target="_blank" class="open-link">Groß öffnen ↗</a>
+</div>
+
+</div>
+<div class="footer">
+  <strong>Quellen:</strong>
+  Eichler, S. (2011): Exchange rate expectations and the pricing of Chinese cross-listed stocks.
+  Aktienkurse: Yahoo Finance.
+  Wechselkursdaten: FRED (Federal Reserve Bank of St. Louis), Reihe DEXCHUS.
+  <br>
+  <a href="https://github.com/DoiEnnoson/Eichler-Test" style="color:#42645F;">
+    GitHub: DoiEnnoson/Eichler-Test
+  </a>
+</div>
+</body>
+</html>

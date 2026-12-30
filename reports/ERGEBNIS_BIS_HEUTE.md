@@ -4,15 +4,18 @@ Stand: 30. December 2026 | 17 Paare
 
 ## Kurzfazit
 
-Das Eichler-Modell schlägt das reine Ratemodell: Im Originalzeitraum 2005-2009 trifft es beim Jahreshorizont in 51.8% der Fälle die richtige Richtung, das Null-Modell ohne Aktien-Signal liegt bei 49.3%.
-In Periode I (2009-2014) und Periode II (2014-heute) hält der Vorsprung an: Fassung A trifft den Jahreshorizont zu 54.8% (P-I) und 50.5% (P-II), Fassung B ohne Look-ahead zu 45.1% (P-I) und 47.8% (P-II).
-Bei langen Horizonten (2-5 Jahre) ist der Effekt am stärksten; kurze Horizonte (1-6 Monate) bewegen sich nahe am Zufallsniveau von 50 Prozent.
+Eichlers Ergebnisse von 2005 bis 2009 lassen sich nachbauen. Die hohen
+Trefferquoten auf zwei und fünf Jahre kommen aber nicht von den Aktien: Ohne
+sie ist das Ergebnis praktisch gleich. Das Modell folgt dort dem damaligen
+Aufwertungstrend des Yuan.
 
-Das Modell schätzt, in welche Richtung sich der Yuan entwickeln wird. Grundlage ist die wöchentliche Differenz des H/A-Abschlags als Prädiktor, geschätzt über eine rollende OLS-Regression der jeweils letzten 52 Wochen (Gleichung 5, Eichler 2011).
+Auf ein Jahr lag das Modell in Eichlers Zeitraum bei 51,8 Prozent, ohne
+Aktien bei 49,3 Prozent. Mit nur damals bekannten Daten (Fassung B) sind es
+seit November 2014 47,8 Prozent, ohne Aktien 48,9 Prozent. Keine der 17
+Aktien kommt dort über 50 Prozent.
 
-Fassung A: Das Modell wird an den letzten 52 Wochen vor dem Prognosezeitpunkt trainiert (wie Eichler). Fassung B: Das Modell sieht keine Daten aus dem Prognosehorizont - kein Look-ahead, echtzeitfähig.
-
-DoC = Trefferquote (Anteil korrekt vorhergesagter Vorzeichen). Ohne Aktien = Modell ohne Abschlags-Signal, nur Konstante.
+In Fassung B ist der Prognosefehler mit Aktien auf allen Horizonten größer
+als ohne. In dieser Form taugt das Modell nicht zur Prognose des Yuan.
 
 ## Periode I: März 2009 bis November 2014
 
