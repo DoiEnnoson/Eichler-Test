@@ -141,33 +141,29 @@ D(i,t) = [P_H(i,t) / HKD_USD(t)] / [P_A(i,t) / CNY_USD(t)] − 1
 
 Dabei ist `HKD_USD(t)` der FRED-Tageskurs und `CNY_USD(t)` der FRED-Tageskurs für CNY je USD. `P_H` in HKD, `P_A` in CNY. Ergebnis dimensionslos.
 
-### 3b Wochenstichtag und fehlende Handelstage
+### 3b Wochenstichtag und Handelstage (aktualisiert 30.12.2026)
 
-Stichtag ist der Mittwoch. Feiertagsregel: Wurde A-Share oder H-Share am Mittwoch nicht gehandelt, gilt der letzte gemeinsame Handelstag derselben Kalenderwoche, an dem beide Seiten Daten haben. Gibt es in dieser Woche keinen solchen Tag, entfällt die Woche vollständig — keine Auffüllung, keine Interpolation. Eine entfallene Woche fehlt in der Prognose-Zeitreihe.
+Ein Kurstag zählt nur, wenn an diesem Tag sowohl A-Share als auch H-Share mit Volume > 0 gehandelt wurden. Yahoo Finance trägt an Handelspausen den zuletzt bekannten Schlusskurs ein, ohne dass Handel stattgefunden hat. Diese Tage werden vor der Berechnung gefiltert.
 
-Die Veränderung des Abschlags ΔD(i,t) = D(i,t) − D(i,t−1) existiert nur, wenn die Vorwoche t−1 ebenfalls einen Wert hat. Hat Woche t−1 keinen Wert, entfällt auch Woche t aus der Prognose-Zeitreihe, selbst wenn t selbst einen Abschlagwert hat.
+Stichtag ist der Mittwoch. Fallback: letzter gültiger Tag der Woche (mit Volume > 0 auf beiden Seiten). Gibt es in einer Woche keinen solchen gemeinsamen Handelstag, existiert diese Woche nicht. Keine Auffüllung, keine Interpolation.
 
-### 3c Splits und Gratisaktien erkennen
+Die Veränderung des Abschlags ΔD(i,t) = D(i,t) − D(i,t−1) wird zum letzten vorhandenen Wochenwert gerechnet, unabhängig davon, ob Wochen dazwischen fehlen. Eine fehlende Woche bricht die Sequenz nicht.
 
-Sowohl `auto_adjust=True` als auch `auto_adjust=False` liefern in Yahoo Finance split-bereinigte `Close`-Kurse. Die Differenz zwischen beiden Varianten spiegelt Dividendenanpassungen, keine Splits. Ein Vergleich der beiden Varianten zeigt deshalb keine Split-Ereignisse.
+Der Horizont k zählt in Kalenderwochen ab dem Stichtag. Fehlt am Zieltag der Wechselkurs, gilt der letzte verfügbare FRED-Wert davor (ffill max 5 Handelstage).
 
-Yahoo Finance rechnet beim Einlesen alle historischen Kurse VOR einem Split rückwirkend um, damit die Zeitreihe stetig bleibt. Das bedeutet: ein 2:1-Split halbiert alle Kurse vor dem Splitdatum in der Datenbank. Ziel sind die Kurse, die am jeweiligen Tag tatsächlich galten. Zwei Methoden führen dahin:
+Der Bericht gibt je Paar aus: wie viele Tage wegen Volume = 0 entfernt wurden und die längste Handelspause. Wird bei keinem Paar etwas entfernt, wird das explizit vermerkt.
 
-**Methode A — Rückrechnung mit Ticker.splits (H-Shares):** yfinance liefert über `Ticker.splits` Datum und Faktor jedes Splits. Bei einem 2:1-Split teilt Yahoo Finance alle Kurse vor dem Splitdatum durch 2. Der wahre historische Kurs ist also Yahoo-Kurs multipliziert mit dem kumulativen Faktor, nicht geteilt. Daraus wird ein kumulativer Anpassungsfaktor je Tag berechnet (Produkt aller Splits, die nach diesem Tag eingetreten sind). Die split-bereinigten `Close`-Preise werden mit diesem Faktor multipliziert, um die tatsächlichen Marktpreise zu erhalten. A-Share und H-Share werden unabhängig voneinander zurückgerechnet.
+### 3c Splits (aktualisiert 30.12.2026)
 
-**Methode B — AKShare direkt (A-Shares):** `ak.stock_zh_a_hist_em(symbol=..., adjust="")` liefert echte unangepasste Kurse für A-Shares — keine Split-Bereinigung, keine Dividendenanpassung. Die Funktion hieß in AKShare bis Version 1.20.45 `stock_zh_a_hist` und wurde ab 1.20.46 in `stock_zh_a_hist_em` umbenannt.
+Die Hauptberechnung verwendet Yahoo `Close` ohne Rückrechnung. Splits, die auf beiden Seiten (A und H) in derselben Woche stattfinden, kürzen sich im Abschlag heraus. Kein Eingriff nötig.
 
-**Test an drei Paaren vor Implementierung:** Der Test gilt für A-Shares und H-Shares.
+**Asymmetrische Splits** (nur auf einer Seite oder an verschiedenen Tagen) verschieben die Höhe des Abschlags für alle Wochen danach. Sie werden im Datenbericht aufgelistet. Für die Grafik werden die Kurse der betroffenen Seite vor dem Splitdatum mit dem Faktor multipliziert, damit die Kurve stetig bleibt.
 
-Für A-Shares: Methode A (zurückgerechnete Kurse aus Yahoo Finance) wird mit Methode B (AKShare `adjust=""`) verglichen. Stimmen die Ergebnisse überein, wird AKShare als primäre A-Share-Quelle vorgeschlagen — damit entfällt der Rückrechnungsschritt.
+Yahoo Finance kann Splits übersehen, insbesondere Gratisaktienausgaben aus der chinesischen Aktienreform von 2006. Bekannter Prüffall: Sinopec Yizheng Chemical Fibre (A-Share 600871.SS), August 2013. Eine Woche mit übersehener Korrektur fällt automatisch aus der Rechnung (Sprung > 15 Prozent in (1+D)).
 
-Für H-Shares: Yahoo-Kurse werden mit unangepassten Hongkong-Kursen aus AKShare verglichen. Yahoo Finance kann Gratisaktienausgaben (Bonus Issues) übersehen oder falsch verarbeiten. Weichen die Reihen ab, gilt AKShare als Referenz.
+**Split-Test (AKShare):** Der Vergleich Yahoo vs. AKShare (unangepasste Kurse) steht noch aus — AKShare war zum Zeitpunkt des ersten Laufs rate-limited. Der Test kommt in einem eigenen Schritt.
 
-Die verwendete AKShare-Version wird nach dem Test in `requirements.txt` festgeschrieben.
-
-**Behandlung ungleich-zeitiger Splits:** Wenn A-Share und H-Share an verschiedenen Tagen splitten, verzerrt der Abschlag in den Wochen zwischen den beiden Split-Ereignissen. Diese Wochen werden aus der Prognose-Zeitreihe ausgeschlossen. Liegen beide Splits in derselben Woche, ist kein Eingriff nötig.
-
-Das Skript gibt nach dem Laden eine Liste aller erkannten Split-Ereignisse je Paar aus.
+Das Skript listet nach dem Laden alle asymmetrischen Splits je Paar auf.
 
 ### 3d Impliziter Erwartungskurs
 
@@ -218,14 +214,16 @@ Wochen ohne Kursänderung werden deshalb nicht als Treffer oder Fehlschläge gez
 
 Nach Implementierung der Fassung A wird das Ergebnis gegen Eichlers Table 1 geprüft. Die Zielbereiche (Arbeitsauftrag, am Seitenbild geprüft):
 
-| Horizont | Eichler (Mittelwert der 18 Paare) |
+| Horizont | Eichler (Mittelwert der 17 Paare) |
 |---|---|
-| 1 Monat | 0,478 |
-| 2 Monate | 0,492 |
-| 6 Monate | 0,519 |
-| 1 Jahr | 0,517 |
+| 1 Monat | 0,476 |
+| 2 Monate | 0,489 |
+| 6 Monate | 0,520 |
+| 1 Jahr | 0,518 |
 | 2 Jahre | 0,603 |
 | 5 Jahre | 0,666 |
+
+(Northeast Electric vorerst ausgeschlossen — AKShare-Daten ausstehend; Vergleich erfolgt mit 17 Paaren.)
 
 **Bestandene Kontrolle:** Das qualitative Muster stimmt (kurz ~50 Prozent, lang ~65 Prozent), und der Mittelwert je Horizont weicht höchstens 5 Prozentpunkte von Eichlers Mittelwert ab.
 
