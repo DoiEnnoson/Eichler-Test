@@ -1,0 +1,19 @@
+nr,name_eichler,h_ticker,a_ticker,a_source,data_start_h,data_start_a,data_end,status,rename_note
+1,Angang Steel,0347.HK,000898.SZ,yahoo,2000-01-04,2000-01-03,,active,
+2,Beiren Printing Machines,0187.HK,600860.SS,yahoo,2000-01-04,2000-01-03,,active,Beijing Jingcheng Machinery Electric
+3,China Eastern Airlines,0670.HK,600115.SS,yahoo,2000-01-04,2000-01-03,,active,
+4,Dongfang Electric,1072.HK,600875.SS,yahoo,2000-01-04,2000-01-03,,active,
+5,Guangzhou Pharmaceutical,0874.HK,600332.SS,yahoo,2000-01-04,2001-02-06,,active,Guangzhou Baiyunshan Pharmaceutical
+6,Guangzhou Shipyard International,0317.HK,600685.SS,yahoo,2000-01-04,2000-01-03,,active,CSSC Offshore & Marine Engineering
+7,Hisense Kelon,0921.HK,000921.SZ,yahoo,2000-01-04,2000-01-03,,active,Hisense Home Appliances Group
+8,Jiangsu Expressway,0177.HK,600377.SS,yahoo,2000-01-04,2001-01-16,,active,
+9,Luoyang Glass,1108.HK,600876.SS,yahoo,2000-01-04,2000-01-03,,active,Triumph New Energy
+10,Maanshan Iron & Steel,0323.HK,600808.SS,yahoo,2000-01-04,2000-01-03,,active,
+11,Nanjing Panda Electronic,0553.HK,600775.SS,yahoo,2000-01-04,2000-01-03,,active,
+12,Shandong Xinhua Pharmaceutical,0719.HK,000756.SZ,yahoo,2000-01-04,2000-01-03,,active,
+13,Sinopec Shanghai Petrochemicals,0338.HK,600688.SS,yahoo,2000-01-04,2000-01-03,,active,
+14,Sinopec Yizheng Chemical Fibre,1033.HK,600871.SS,yahoo,2000-01-04,2000-01-03,,active,Sinopec Oilfield Service
+15,Tianjin Capital Environmental,1065.HK,600874.SS,yahoo,2000-01-04,2000-01-03,,active,
+16,Tsingtao Brewery,0168.HK,600600.SS,yahoo,2000-01-04,2000-01-03,,active,
+17,Yanzhou Coal Mining,1171.HK,600188.SS,yahoo,2000-01-04,2000-01-03,,active,Yankuang Energy Group
+18,Northeast Electric Development,0042.HK,000585,akshare,2000-01-04,2000-01-03,2022-05-23,historical,
