@@ -450,8 +450,7 @@ trace_p2_ohne  = go.Bar(name="P-II: without stocks", x=HORIZON_DISPLAY, y=p2_b_k
                          marker_color=C_OHNE, visible=False)
 
 fig4 = go.Figure(data=[trace_p1_mit, trace_p1_ohne, trace_p2_mit, trace_p2_ohne])
-fig4.add_hline(y=0.5, line_dash="dot", line_color=C_GRAY,
-               annotation_text="50%", annotation_position="bottom right")
+fig4.add_hline(y=0.5, line_dash="dot", line_color=C_GRAY)
 
 fig4.update_layout(
     barmode="group",
@@ -561,8 +560,7 @@ if small_y:
         hovertemplate="%{y}: %{x:.3f} (< 30 fc.)<extra></extra>",
     ))
 
-fig5.add_vline(x=0.5, line_dash="dot", line_color=C_GRAY,
-               annotation_text="50%", annotation_position="top right")
+fig5.add_vline(x=0.5, line_dash="dot", line_color=C_GRAY)
 
 fig5.update_layout(
     height=max(CHART_HEIGHT, 60 * len(pair_df) + 80),
