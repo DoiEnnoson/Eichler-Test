@@ -1,0 +1,189 @@
+=== Phase 1: Basisdaten laden ===
+  stock_zh_ah_spot_tx() ...
+  HK: 211 einzigartige Codes (220 raw, 9 Duplikate entfernt)
+  stock_info_sh_name_code(主板A股) ...
+  stock_info_sh_name_code(科创板) ...
+  stock_info_sz_name_code() ...
+  A-Aktien gesamt: 5226 (SSE: 2319, SZSE: 2907)
+  Davon 科创板: 619
+  Eichler Original-Codes (stripped): ['42', '168', '177', '187', '317', '323', '338', '347', '553', '670', '719', '874', '921', '1033', '1065', '1072', '1108', '1171']
+
+=== Phase 2: Vorwärts-Namensabgleich ===
+  Treffer: 163 | Ohne Treffer: 48
+    KEIN TREFFER: 02202 '万科企业'
+    KEIN TREFFER: 01375 '中州证券'
+    KEIN TREFFER: 00338 '上海石油化工股份'
+    KEIN TREFFER: 00323 '马鞍山钢铁股份'
+    KEIN TREFFER: 03996 '中国能源建设'
+    KEIN TREFFER: 01528 '红星美凯龙'
+    KEIN TREFFER: 01053 '重庆钢铁股份'
+    KEIN TREFFER: 01033 '中石化油服'
+    KEIN TREFFER: 00588 '北京北辰实业股份'
+    KEIN TREFFER: 01812 '晨鸣纸业'
+    KEIN TREFFER: 06869 '长飞光纤光缆'
+    KEIN TREFFER: 01211 '比亚迪股份'
+    KEIN TREFFER: 00168 '青岛啤酒股份'
+    KEIN TREFFER: 02768 '国恩科技'
+    KEIN TREFFER: 01513 '丽珠医药'
+    KEIN TREFFER: 00883 '中国海洋石油'
+    KEIN TREFFER: 00358 '江西铜业股份'
+    KEIN TREFFER: 01385 '上海复旦'
+    KEIN TREFFER: 06185 '康希诺生物'
+    KEIN TREFFER: 02218 '安德利果汁'
+    KEIN TREFFER: 00995 '安徽皖通高速公路'
+    KEIN TREFFER: 06826 '昊海生物科技'
+    KEIN TREFFER: 00177 '江苏宁沪高速公路'
+    KEIN TREFFER: 00857 '中国石油股份'
+    KEIN TREFFER: 06066 '中信建投证券'
+    KEIN TREFFER: 00038 '第一拖拉机股份'
+    KEIN TREFFER: 02883 '中海油田服务'
+    KEIN TREFFER: 00548 '深圳高速公路股份'
+    KEIN TREFFER: 01330 '绿色动力环保'
+    KEIN TREFFER: 03618 '重庆农村商业银行'
+    KEIN TREFFER: 00902 '华能国际电力股份'
+    KEIN TREFFER: 01339 '中国人民保险集团'
+    KEIN TREFFER: 00107 '四川成渝高速公路'
+    KEIN TREFFER: 02691 '南华期货股份'
+    KEIN TREFFER: 00386 '中国石油化工股份'
+    KEIN TREFFER: 00719 '山东新华制药股份'
+    KEIN TREFFER: 01071 '华电国际电力股份'
+    KEIN TREFFER: 06865 '福莱特玻璃'
+    KEIN TREFFER: 01065 '天津创业环保股份'
+    KEIN TREFFER: 00956 '新天绿色能源'
+    KEIN TREFFER: 01816 '中广核电力'
+    KEIN TREFFER: 01800 '中国交通建设'
+    KEIN TREFFER: 06818 '中国光大银行'
+    KEIN TREFFER: 01055 '中国南方航空股份'
+    KEIN TREFFER: 00553 '南京熊猫电子股份'
+    KEIN TREFFER: 00670 '中国东方航空股份'
+    KEIN TREFFER: 00525 '广深铁路股份'
+    KEIN TREFFER: 00187 '京城机电股份'
+
+=== Phase 3: Vollständige cninfo-Tabelle ===
+  Ziel: H-Nummer -> A-Nummer Lookup-Tabelle fuer alle A-Aktien aufbauen.
+  Status je A-Aktie: H-Nummer vorhanden / keine H-Nummer / nicht erreichbar
+  Gesamt: 5226 A-Aktien, gecacht: 5226, abzufragen: 0
+  Erstabfrage abgeschlossen: 0 neue Abfragen
+  Status: 213 H-Nummer, 5013 keine H-Nummer, 0 nicht erreichbar
+  H->A Lookup: 213 Eintraege, 0 Kollisionen
+    GEFUNDEN: 02202 -> 000002
+    GEFUNDEN: 01375 -> 601375
+    GEFUNDEN: 00338 -> 600688
+    GEFUNDEN: 00323 -> 600808
+    GEFUNDEN: 03996 -> 601868
+    GEFUNDEN: 01528 -> 601828
+    GEFUNDEN: 01053 -> 601005
+    GEFUNDEN: 01033 -> 600871
+    GEFUNDEN: 00588 -> 601588
+    GEFUNDEN: 01812 -> 000488
+    GEFUNDEN: 06869 -> 601869
+    GEFUNDEN: 01211 -> 002594
+    GEFUNDEN: 00168 -> 600600
+    GEFUNDEN: 02768 -> 002768
+    GEFUNDEN: 01513 -> 000513
+    GEFUNDEN: 00883 -> 600938
+    GEFUNDEN: 00358 -> 600362
+    GEFUNDEN: 01385 -> 688385
+    GEFUNDEN: 06185 -> 688185
+    GEFUNDEN: 02218 -> 605198
+    GEFUNDEN: 00995 -> 600012
+    GEFUNDEN: 06826 -> 688366
+    GEFUNDEN: 00177 -> 600377
+    GEFUNDEN: 00857 -> 601857
+    GEFUNDEN: 06066 -> 601066
+    GEFUNDEN: 00038 -> 601038
+    GEFUNDEN: 02883 -> 601808
+    GEFUNDEN: 00548 -> 600548
+    GEFUNDEN: 01330 -> 601330
+    GEFUNDEN: 03618 -> 601077
+    GEFUNDEN: 00902 -> 600011
+    GEFUNDEN: 01339 -> 601319
+    GEFUNDEN: 00107 -> 601107
+    GEFUNDEN: 02691 -> 603093
+    GEFUNDEN: 00386 -> 600028
+    GEFUNDEN: 00719 -> 000756
+    GEFUNDEN: 01071 -> 600027
+    GEFUNDEN: 06865 -> 601865
+    GEFUNDEN: 01065 -> 600874
+    GEFUNDEN: 00956 -> 600956
+    GEFUNDEN: 01816 -> 003816
+    GEFUNDEN: 01800 -> 601800
+    GEFUNDEN: 06818 -> 601818
+    GEFUNDEN: 01055 -> 600029
+    GEFUNDEN: 00553 -> 600775
+    GEFUNDEN: 00670 -> 600115
+    GEFUNDEN: 00525 -> 601333
+    GEFUNDEN: 00187 -> 600860
+
+=== Phase 4: Dokumentensuche (Fallback) ===
+  Keine offenen H-Codes nach Phase 3 — Phase 4 uebersprungen.
+
+=== Testfall-Verifikation (6 Pflichttestfaelle) ===
+  OK: 01385 -> 688385 (erwartet 688385)
+  OK: 02493 -> 688062 (erwartet 688062)
+  OK: 06166 -> 603083 (erwartet 603083)
+  OK: 00501 -> 603501 (erwartet 603501)
+  OK: 03223 -> 300223 (erwartet 300223)
+  OK: 00956 -> 600956 (erwartet 600956)
+Alle 6 Testfaelle bestanden.
+
+=== Phase 5: cninfo-Gegenprobe, Branche, A-Listingdatum ===
+  bestätigt: 211 | unbestätigt: 0 | Widerspruch: 0
+
+=== Phase 6: H-Listingdatum (stock_hk_security_profile_em) ===
+
+=== Phase 7: Beendete Paare ===
+  06837: NICHT AKTIV (beendet oder nicht im Feed)
+  06199: NICHT AKTIV (beendet oder nicht im Feed)
+  00368: NICHT AKTIV (beendet oder nicht im Feed)
+  Lade SSE-Delistings ...
+  SSE: 163 delisted
+  Lade SZSE-Delistings ...
+  SZSE-Delist Versuch 1 Fehler: ConnectionError: ('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer'))
+  SZSE: 214 delisted
+  Scanne 377 Delistings auf H-Codes ...
+  0 beendete Paare gefunden
+
+=== Phase 8: Auslandsanteil (stock_zygc_em, Jahresberichte) ===
+
+=== Phase 9: Sector-Mapping-Tabelle ===
+  46 Branchen -> /Users/hado/Documents/GitHub/Eichler-Test/config/sector_mapping.csv
+  Zugeordnet: 38 | Ohne Zuordnung: 8
+    Keine Zuordnung: '废弃资源综合利用业'
+    Keine Zuordnung: '研究和试验发展'
+    Keine Zuordnung: '商务服务业'
+    Keine Zuordnung: '畜牧业'
+    Keine Zuordnung: '邮政业'
+    Keine Zuordnung: '多式联运和运输代理业'
+    Keine Zuordnung: '开采专业及辅助性活动'
+    Keine Zuordnung: '水的生产和供应业'
+
+=== Phase 10: Finale CSV ===
+  CSV gespeichert: /Users/hado/Documents/GitHub/Eichler-Test/config/pairs_all.csv (211 Zeilen)
+
+=== SCHLUSSBERICHT ===
+Paare gesamt: 211
+  Aktiv:    211 (mit A-Code: 211, ohne A-Code: 0)
+  Beendet:  0
+
+Gegenprobe:
+  bestätigt:   211
+  unbestätigt: 0
+  Widerspruch: 0
+  kein A-Code: 0
+
+Lücken je Spalte (Basis: 211 aktive Paare mit A-Code):
+  Branche (offiziell): 0 leer
+  Startdatum_H:        2 leer
+  Startdatum_A:        0 leer
+  Auslandsanteil 2021: 39 leer
+  Auslandsanteil 2025: 13 leer
+  Eigentümer:          211 leer (kein API-Zugang)
+
+A-Aktien nicht erreichbar (gesamt nach Retry): 0
+
+Gesperrte Quellen:
+  stock_zh_ah_spot_em(): HTTP 502 (push2.eastmoney.com) — durchgehend
+  stock_info_a_code_name(): ConnectionResetError (BSE-Endpunkt)
+
+Duplikate HK (Tencent): 220 raw -> 211 nach drop_duplicates
