@@ -3,3 +3,6 @@ data/raw/
 __pycache__/
 .DS_Store
 *.log
+
+# API-Cache (lokal behalten, nicht ins Repo)
+config/cache/
