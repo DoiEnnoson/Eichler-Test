@@ -166,8 +166,6 @@ window.addEventListener('load', function() {{
 
 INDEX_CARD = """\
 <div class="card">
-<h2>{heading}</h2>
-<p class="subtitle">{subtitle}</p>
 <div class="iframe-wrap">
 <iframe src="{src}" title="{heading}" loading="lazy" onload="resizeIframe(this)"></iframe>
 </div>
