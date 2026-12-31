@@ -157,7 +157,7 @@ INDEX_CARD = """\
 <h2>{heading}</h2>
 <p class="subtitle">{subtitle}</p>
 <div class="iframe-wrap">
-<iframe src="{src}" title="{heading}" loading="lazy"></iframe>
+<iframe src="{src}" title="{heading}" loading="lazy" onload="resizeIframe(this)"></iframe>
 </div>
 <a href="{src}" target="_blank" class="open-link">Open full size ↗</a>
 </div>
@@ -678,8 +678,8 @@ body {{ margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #
          margin-bottom: 28px; padding: 16px 16px 12px 16px; }}
 .card h2 {{ font-size: 1.0rem; margin: 0 0 4px 0; color: #222; }}
 .card .subtitle {{ font-size: 0.82rem; color: #555; margin-bottom: 10px; line-height: 1.4; }}
-.iframe-wrap {{ width: 100%; position: relative; }}
-.iframe-wrap iframe {{ width: 100%; height: 560px; border: none; }}
+.iframe-wrap {{ width: 100%; }}
+.iframe-wrap iframe {{ width: 100%; border: none; display: block; }}
 .open-link {{ display: inline-block; margin-top: 6px; font-size: 0.8rem; color: #42645F; text-decoration: none; }}
 .open-link:hover {{ text-decoration: underline; }}
 .footer {{ max-width: 900px; margin: 0 auto 32px auto; padding: 0 16px;
@@ -689,6 +689,11 @@ body {{ margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #
   .card {{ padding: 10px 10px 8px 10px; }}
 }}
 </style>
+<script>
+function resizeIframe(obj) {{
+    obj.style.height = obj.contentDocument.documentElement.scrollHeight + 'px';
+}}
+</script>
 </head>
 <body>
 <div class="header">
