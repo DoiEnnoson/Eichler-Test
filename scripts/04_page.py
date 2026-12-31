@@ -148,6 +148,18 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
 <p class="subtitle">{subtitle}</p>
 {js}
 </div>
+<script>
+window.addEventListener('load', function() {{
+    var el = document.getElementById('chart');
+    if (el && el.on) {{
+        el.on('plotly_afterplot', function() {{
+            window.parent.postMessage(
+                {{iframeHeight: document.documentElement.scrollHeight}}, '*'
+            );
+        }});
+    }}
+}});
+</script>
 </body>
 </html>
 """
@@ -693,6 +705,17 @@ body {{ margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #
 function resizeIframe(obj) {{
     obj.style.height = obj.contentDocument.documentElement.scrollHeight + 'px';
 }}
+window.addEventListener('message', function(e) {{
+    if (!e.data || !e.data.iframeHeight) return;
+    var frames = document.querySelectorAll('iframe');
+    for (var i = 0; i < frames.length; i++) {{
+        try {{
+            if (frames[i].contentWindow === e.source) {{
+                frames[i].style.height = e.data.iframeHeight + 'px';
+            }}
+        }} catch(_) {{}}
+    }}
+}});
 </script>
 </head>
 <body>

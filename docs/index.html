@@ -31,6 +31,17 @@ body { margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #2
 function resizeIframe(obj) {
     obj.style.height = obj.contentDocument.documentElement.scrollHeight + 'px';
 }
+window.addEventListener('message', function(e) {
+    if (!e.data || !e.data.iframeHeight) return;
+    var frames = document.querySelectorAll('iframe');
+    for (var i = 0; i < frames.length; i++) {
+        try {
+            if (frames[i].contentWindow === e.source) {
+                frames[i].style.height = e.data.iframeHeight + 'px';
+            }
+        } catch(_) {}
+    }
+});
 </script>
 </head>
 <body>
