@@ -330,13 +330,6 @@ fig1.update_yaxes(
     autorange="reversed",
     row=2, col=1,
 )
-fig1.add_annotation(
-    text="← Yuan stronger",
-    xref="paper", yref="y2",
-    x=1.01, y=cny_plot.min(),
-    showarrow=False, font=dict(size=9, color=C_GRAY),
-    xanchor="left",
-)
 
 write_chart(
     "chart_1_abschlag_yuan.html",
@@ -624,11 +617,6 @@ fig6.add_trace(go.Scatter(
     connectgaps=False,
 ))
 fig6.add_hline(y=0, line_color=C_GRAY, line_width=0.8)
-fig6.add_annotation(
-    text="Visual only — no statistical test",
-    xref="paper", yref="paper", x=0.01, y=0.01,
-    showarrow=False, font=dict(size=10, color=C_GRAY),
-)
 
 # Event markers — same as Chart 1
 shapes6 = []
