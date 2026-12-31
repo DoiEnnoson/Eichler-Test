@@ -146,7 +146,7 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
 <div class="chart-wrap">
 <h2>{heading}</h2>
 <p class="subtitle">{subtitle}</p>
-{js}
+{legend}{js}
 </div>
 <script>
 window.addEventListener('load', function() {{
@@ -184,13 +184,31 @@ def fig_to_js(fig):
     return full_html
 
 
-def write_chart(filename, title, heading, subtitle, fig):
+EVENTS_LEGEND = """\
+<div style="margin:0 0 10px 0;font-size:0.78rem;color:#555;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+  <span style="display:flex;align-items:center;gap:5px;">
+    <svg width="32" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#888" stroke-width="1.5" stroke-dasharray="7,4"/></svg>
+    End of US-Dollar Regime
+  </span>
+  <span style="display:flex;align-items:center;gap:5px;">
+    <svg width="32" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#888" stroke-width="1.5" stroke-dasharray="2,3"/></svg>
+    Stock Connect / Devaluation
+  </span>
+  <span style="display:flex;align-items:center;gap:5px;">
+    <svg width="32" height="10"><rect x="0" y="0" width="32" height="10" fill="rgba(200,200,200,0.5)"/></svg>
+    Temporary dollar peg (financial crisis, 2008–2010)
+  </span>
+</div>
+"""
+
+def write_chart(filename, title, heading, subtitle, fig, legend=""):
     js_block = fig_to_js(fig)
     html = STANDALONE_TEMPLATE.format(
         title=title,
         plotly_script=PLOTLY_SCRIPT,
         heading=heading,
         subtitle=subtitle,
+        legend=legend,
         js=js_block,
     )
     (DOCS / filename).write_text(html, encoding="utf-8")
@@ -270,20 +288,20 @@ fig1.add_trace(
 )
 
 events = [
-    ("2005-07-21", "End of Dollar Peg"),
-    ("2014-11-17", "Stock Connect"),
-    ("2015-08-11", "Devaluation"),
+    ("2005-07-21", "End of Dollar Peg", "dash"),
+    ("2014-11-17", "Stock Connect",      "dot"),
+    ("2015-08-11", "Devaluation",        "dot"),
 ]
 shapes = []
 annotations = []
-for datestr, label in events:
+for datestr, label, dash_style in events:
     dt = pd.Timestamp(datestr)
     for row_idx in [1, 2]:
         shapes.append(dict(
             type="line", x0=dt, x1=dt,
             y0=0, y1=1, yref=f"y{'' if row_idx == 1 else row_idx} domain",
             xref="x",
-            line=dict(color=C_GRAY, width=1, dash="dot"),
+            line=dict(color=C_GRAY, width=1, dash=dash_style),
         ))
     annotations.append(dict(
         x=dt, y=1.02, yref="y domain", xref="x",
@@ -335,6 +353,7 @@ write_chart(
     "The discount shows how much cheaper H-shares in Hong Kong are compared to the same shares on the mainland. "
     "The yuan rate is shown inverted: higher means stronger.",
     fig1,
+    legend=EVENTS_LEGEND,
 )
 
 avg_july2005 = avg_plot.loc["2005-07-15":"2005-07-30"]
@@ -620,13 +639,41 @@ fig6.add_annotation(
     showarrow=False, font=dict(size=10, color=C_GRAY),
 )
 
+# Event markers — same as Chart 1
+shapes6 = []
+annotations6 = []
+x_min6, x_max6 = common_idx.min(), common_idx.max()
+for datestr, label, dash_style in events:
+    dt = pd.Timestamp(datestr)
+    if x_min6 <= dt <= x_max6:
+        shapes6.append(dict(
+            type="line", x0=dt, x1=dt,
+            y0=0, y1=1, yref="y domain", xref="x",
+            line=dict(color=C_GRAY, width=1, dash=dash_style),
+        ))
+        annotations6.append(dict(
+            x=dt, y=1.02, yref="y domain", xref="x",
+            text=label, showarrow=False,
+            font=dict(size=9, color=C_GRAY),
+            textangle=-45, xanchor="left",
+        ))
+shapes6.append(dict(
+    type="rect",
+    x0="2008-07-01", x1="2010-06-01",
+    y0=0, y1=1, yref="y domain", xref="x",
+    fillcolor="rgba(200,200,200,0.3)",
+    line=dict(width=0), layer="below",
+))
+
 fig6.update_layout(
     height=CHART_HEIGHT,
-    margin=dict(t=20, b=40, l=60, r=20),
+    margin=dict(t=30, b=40, l=60, r=20),
     legend=dict(orientation="h", y=-0.12),
     hovermode="x unified",
     paper_bgcolor="#fff", plot_bgcolor="#fff",
     yaxis=dict(title="Change"),
+    shapes=shapes6,
+    annotations=annotations6,
 )
 
 write_chart(
@@ -637,6 +684,7 @@ write_chart(
     "The green line shows how the yuan developed one year later. "
     "If both move similarly, there may be a signal in the discount.",
     fig6,
+    legend=EVENTS_LEGEND,
 )
 
 # ── index.html ─────────────────────────────────────────────────────────────────
