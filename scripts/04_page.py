@@ -184,11 +184,12 @@ def fig_to_js(fig):
     return full_html
 
 
-EVENTS_LEGEND = """\
+def build_events_legend(peg_rate: float) -> str:
+    return f"""\
 <div style="margin:0 0 10px 0;font-size:0.78rem;color:#555;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
   <span style="display:flex;align-items:center;gap:5px;">
     <svg width="32" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#888" stroke-width="1.5" stroke-dasharray="7,4"/></svg>
-    End of US-Dollar Regime
+    End of US-Dollar Regime. Fixed exchange rate of {peg_rate:.4f}
   </span>
   <span style="display:flex;align-items:center;gap:5px;">
     <svg width="32" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#888" stroke-width="1.5" stroke-dasharray="2,3"/></svg>
@@ -244,6 +245,9 @@ fazit_text = (
     "without them, the result is virtually identical. "
     "At those horizons, the model is simply tracking the yuan's appreciation trend of that era."
 )
+
+peg_rate = cny[cny.index < "2005-07-21"].iloc[-1]
+EVENTS_LEGEND = build_events_legend(peg_rate)
 
 print("OK\n")
 
