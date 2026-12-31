@@ -408,8 +408,7 @@ fig3.add_trace(go.Bar(name="Replication (with stocks)", x=HORIZON_DISPLAY, y=nac
                        marker_color=C_MIT))
 fig3.add_trace(go.Bar(name="Constant only", x=HORIZON_DISPLAY, y=konst_vals,
                        marker_color=C_OHNE))
-fig3.add_hline(y=0.5, line_dash="dot", line_color=C_GRAY,
-               annotation_text="50% (coin flip)", annotation_position="bottom right")
+fig3.add_hline(y=0.5, line_dash="dot", line_color=C_GRAY)
 
 fig3.update_layout(
     barmode="group",
