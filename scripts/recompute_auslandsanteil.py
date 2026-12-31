@@ -73,7 +73,7 @@ INLAND_LABELS = {
     # Haupt-Sitz / Inland-Subsidiaries
     "总行", "总部", "总部业务", "本部", "公司本部",
     "公司本部及境内子公司", "公司总部及境内子公司", "公司本部及子公司",
-    "境内子公司", "其他境内子公司", "境内收入", "国内业务",
+    "境内子公司", "境内子公司小计", "其他境内子公司", "境内收入", "国内业务",
     "来源于境内市场的对外交易收入",
     "国内运输",
     # Segment-Labels mit explizitem Inland-Bezug
@@ -122,6 +122,8 @@ AUSLAND_LABELS = {
     "矿产贸易-中国境外", "矿山采掘及加工-刚果(金)", "矿山采掘及加工-巴西",
     "韩国", "日本区", "欧亚区",
     "国际销售", "国外销售", "国际业务",
+    # 子公司-Subtotals (小计 = Summenzeile der Detail-Zeilen darunter)
+    "境外子公司小计",
     # Compound AUSLAND+HKMT: gehen in Ausland-Bucket (kann nicht aufgespaltet werden)
     "香港及海外", "海外及香港地区", "港澳台及海外", "港澳及其他海外地区",
     "中国香港、中国澳门及海外", "外销(含港澳台地区)", "境外(海外、港澳台)",
@@ -151,7 +153,6 @@ HKMT_LABELS.discard("香港及海外")
 IGNORIEREN_LABELS = {
     "其他(补充)", "其它", "其他",
     "抵销", "抵消", "内部抵销数", "内部交易抵销", "分部间抵销", "分部间抵消",
-    "境外子公司小计", "境内子公司小计",
     "终止经营业务",
     "建材行业(贸易业务)",
     "直营", "线上",
@@ -290,13 +291,10 @@ def compute_ratios(a_code, year, zygc_cache):
 
     all_labels = [r.get("主营构成", "") for r in regions]
 
-    inland_sum  = 0.0
-    ausland_sum = 0.0
-    hkmt_sum    = 0.0
-    any_classified = False
-
+    # Erste Klassifizierungs-Runde: alle Zeilen bewerten
+    classified_rows = []
     for row in regions:
-        lbl   = row.get("主营构成", "").strip()
+        lbl = row.get("主营构成", "").strip()
         ratio = row.get("收入比例", 0.0)
         if ratio is None:
             ratio = 0.0
@@ -304,8 +302,27 @@ def compute_ratios(a_code, year, zygc_cache):
             ratio = float(ratio)
         except (TypeError, ValueError):
             ratio = 0.0
-
         klasse = classify_label(lbl, all_labels_in_entry=all_labels)
+        classified_rows.append((lbl, ratio, klasse))
+
+    # Doppelzählungsschutz: 境内/境外子公司小计 sind Summenzeilen; wenn sie vorhanden sind
+    # und total > 1.05, zählen die Provinz-Detailzeilen darunter doppelt → überspringen.
+    total_cl = sum(r for _, r, k in classified_rows if k in ("Inland", "Ausland", "HK-Macau-Taiwan"))
+    has_inland_subtotal  = any(lbl == "境内子公司小计" and k == "Inland"  for lbl, _, k in classified_rows)
+    has_ausland_subtotal = any(lbl == "境外子公司小计" and k == "Ausland" for lbl, _, k in classified_rows)
+
+    inland_sum  = 0.0
+    ausland_sum = 0.0
+    hkmt_sum    = 0.0
+    any_classified = False
+
+    for lbl, ratio, klasse in classified_rows:
+        # Detailzeilen unter 小计 bei Doppelzählung überspringen
+        if total_cl > 1.05:
+            if has_inland_subtotal and klasse == "Inland" and lbl != "境内子公司小计":
+                continue
+            if has_ausland_subtotal and klasse == "Ausland" and lbl != "境外子公司小计":
+                continue
 
         if klasse == "Inland":
             inland_sum += ratio
@@ -391,6 +408,8 @@ TEST_CASES = [
     ("03988", 2025,  5,  19),
     ("01211", 2021, 30,  None),
     ("01800", 2021, 14,  None),
+    # Nanhua Futures: 境外/境内子公司小计 als Subtotals, Provinzzeilen ignorieren
+    ("02691", 2025, 55,  None),
 ]
 
 
