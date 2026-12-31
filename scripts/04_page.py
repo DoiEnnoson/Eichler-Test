@@ -293,7 +293,6 @@ events = [
     ("2015-08-11", "Devaluation",        "dot"),
 ]
 shapes = []
-annotations = []
 for datestr, label, dash_style in events:
     dt = pd.Timestamp(datestr)
     for row_idx in [1, 2]:
@@ -303,12 +302,6 @@ for datestr, label, dash_style in events:
             xref="x",
             line=dict(color=C_GRAY, width=1, dash=dash_style),
         ))
-    annotations.append(dict(
-        x=dt, y=1.02, yref="y domain", xref="x",
-        text=label, showarrow=False,
-        font=dict(size=9, color=C_GRAY),
-        textangle=-45, xanchor="left",
-    ))
 
 for row_idx in [1, 2]:
     shapes.append(dict(
@@ -324,7 +317,6 @@ for row_idx in [1, 2]:
 
 fig1.update_layout(
     shapes=shapes,
-    annotations=annotations,
     height=CHART_HEIGHT_DUAL,
     margin=dict(t=30, b=40, l=50, r=20),
     legend=dict(orientation="h", y=-0.08),
@@ -353,7 +345,6 @@ write_chart(
     "The discount shows how much cheaper H-shares in Hong Kong are compared to the same shares on the mainland. "
     "The yuan rate is shown inverted: higher means stronger.",
     fig1,
-    legend=EVENTS_LEGEND,
 )
 
 avg_july2005 = avg_plot.loc["2005-07-15":"2005-07-30"]
@@ -641,7 +632,6 @@ fig6.add_annotation(
 
 # Event markers — same as Chart 1
 shapes6 = []
-annotations6 = []
 x_min6, x_max6 = common_idx.min(), common_idx.max()
 for datestr, label, dash_style in events:
     dt = pd.Timestamp(datestr)
@@ -650,12 +640,6 @@ for datestr, label, dash_style in events:
             type="line", x0=dt, x1=dt,
             y0=0, y1=1, yref="y domain", xref="x",
             line=dict(color=C_GRAY, width=1, dash=dash_style),
-        ))
-        annotations6.append(dict(
-            x=dt, y=1.02, yref="y domain", xref="x",
-            text=label, showarrow=False,
-            font=dict(size=9, color=C_GRAY),
-            textangle=-45, xanchor="left",
         ))
 shapes6.append(dict(
     type="rect",
@@ -667,13 +651,12 @@ shapes6.append(dict(
 
 fig6.update_layout(
     height=CHART_HEIGHT,
-    margin=dict(t=30, b=40, l=60, r=20),
+    margin=dict(t=20, b=40, l=60, r=20),
     legend=dict(orientation="h", y=-0.12),
     hovermode="x unified",
     paper_bgcolor="#fff", plot_bgcolor="#fff",
     yaxis=dict(title="Change"),
     shapes=shapes6,
-    annotations=annotations6,
 )
 
 write_chart(
@@ -684,7 +667,6 @@ write_chart(
     "The green line shows how the yuan developed one year later. "
     "If both move similarly, there may be a signal in the discount.",
     fig6,
-    legend=EVENTS_LEGEND,
 )
 
 # ── index.html ─────────────────────────────────────────────────────────────────
@@ -769,6 +751,7 @@ window.addEventListener('message', function(e) {{
   <h1>Eichler Test: H/A Discount and CNY Forecast</h1>
   <div class="datenstand">Data as of: {last_date.strftime("%d %B %Y")} | 17 share pairs</div>
   <div class="fazit">{fazit_text}</div>
+  {EVENTS_LEGEND}
 </div>
 <div class="cards">
 {cards}
