@@ -60,7 +60,7 @@ h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
     <option value="00338" data-gruppe="eichler">00338  Sinopec Shanghai Petrochemical Company Limited (Sinopec Shanghai Petrochemicals)  上海石化</option>
     <option value="01065" data-gruppe="eichler">01065  Tianjin Capital Environmental Protection Group Company Limited  创业环保</option>
     <option value="01108" data-gruppe="eichler">01108  Triumph New Energy Company Limited (Luoyang Glass)  凯盛新能</option>
-    <option value="00168" data-gruppe="eichler" selected>00168  Tsingtao Brewery Company Limited  青岛啤酒</option>
+    <option value="00168" data-gruppe="eichler">00168  Tsingtao Brewery Company Limited  青岛啤酒</option>
     <option value="01171" data-gruppe="eichler">01171  Yankuang Energy Group Company Limited (Yanzhou Coal Mining)  兖矿能源</option>
   </optgroup>
   <optgroup label="Extended">
@@ -312,25 +312,26 @@ function renderChart() {
   var traces = [];
   var hasEichler  = selected.some(function(s) { return s.firm.gruppe === 'Eichler original'; });
   var hasExtended = selected.some(function(s) { return s.firm.gruppe === 'Extended'; });
+  var noFirms = selected.length === 0;
+  var showBothAvg = noFirms || (hasEichler && hasExtended);
 
-  if (hasEichler) {
+  if (noFirms || hasEichler) {
     var avg = DISCOUNT_DATA.averages.eichler;
     traces.push({
       x: avg.dates, y: avg.values.map(function(v) { return v * 100; }),
       mode: 'lines', name: 'Eichler average',
-      line: {color: C_BLACK, width: 2},
+      line: {color: C_BLACK, width: 2, dash: 'solid'},
       connectgaps: false,
       customdata: avg.counts,
       hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>Eichler avg</extra>'
     });
   }
-  if (hasExtended) {
+  if (noFirms || hasExtended) {
     var avgE = DISCOUNT_DATA.averages.extended;
-    var dashStyle = (hasEichler && hasExtended) ? 'dash' : 'solid';
     traces.push({
       x: avgE.dates, y: avgE.values.map(function(v) { return v * 100; }),
       mode: 'lines', name: 'Extended average',
-      line: {color: C_BLACK, width: 2, dash: dashStyle},
+      line: {color: C_BLACK, width: 2, dash: showBothAvg ? 'dash' : 'solid'},
       connectgaps: false,
       customdata: avgE.counts,
       hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>Extended avg</extra>'
@@ -369,8 +370,8 @@ document.getElementById('firm-select').addEventListener('change', function() {
   addFirm(this.value);
 });
 
-// Default: Tsingtao Brewery
-addFirm('00168');
+// Initial view: both averages, no firm selected
+renderChart();
 </script>
 <script>
 window.addEventListener('load', function() {

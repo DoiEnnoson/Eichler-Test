@@ -9,7 +9,7 @@ Plotly interactive: zoom, hover, lines toggleable.
 import json
 import re
 import subprocess
-from datetime import date as date_type
+from datetime import date as date_type, datetime
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +34,7 @@ C_BLACK = "#222222"
 PLOTLY_JS_LOCAL   = "./plotly.min.js"
 CHART_HEIGHT      = 520
 CHART_HEIGHT_DUAL = 700
+_VERSION = datetime.now().strftime("%Y%m%d%H%M%S")
 
 # ── Extended regression results (from 08_regression_erweitert.py) ─────────────
 ERW_P1_B_MIT  = [0.498, 0.465, 0.463, 0.458, 0.479, 0.456]
@@ -166,9 +167,9 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
 INDEX_CARD = """\
 <div class="card">
 <div class="iframe-wrap">
-<iframe src="{src}" title="{heading}" loading="lazy" onload="resizeIframe(this)"></iframe>
+<iframe src="{src}?v={version}" title="{heading}" loading="lazy" onload="resizeIframe(this)"></iframe>
 </div>
-<a href="{src}" target="_blank" class="open-link">Open full size ↗</a>
+<a href="{src}?v={version}" target="_blank" class="open-link">Open full size ↗</a>
 </div>
 """
 
@@ -411,14 +412,16 @@ for g_key, g_label in [("Eichler Original", "eichler"), ("Erweitert", "extended"
     sub = sig_df[sig_df["gruppe"] == g_key].sort_values("mittwoch")
     has_yuan = sub["yuan_vorher"].notna() & sub["yuan_danach"].notna()
     sub_y = sub[has_yuan]
+    _yuan_x_shifted = [_dstr(d + _SHIFT) for d in sub_y["mittwoch"]]
     _g1_data[g_label] = {
         "sig_x":      [_dstr(d + _SHIFT) for d in sub["mittwoch"]],
         "sig_x_orig": [_dstr(d) for d in sub["mittwoch"]],
         "sig_y":      [round(float(v), 4) for v in sub["signal"]],
         "sig_n":      [int(n) for n in sub["firmen"]],
-        "yuan_x":     [_dstr(d + _SHIFT) for d in sub_y["mittwoch"]],
+        "yuan_x":     _yuan_x_shifted,
         "yuan_y":     [round(float(-(r["yuan_danach"] / r["yuan_vorher"] - 1)), 5)
                        for _, r in sub_y.iterrows()],
+        "yuan_x_last": _yuan_x_shifted[-1] if _yuan_x_shifted else None,
     }
 
 # Fixed y-axis range covering both groups
@@ -483,15 +486,30 @@ var SHAPES = [
 
 function makeTraces(g) {{
   var d = DATA[g];
-  var sigCustom = d.sig_x_orig.map(function(orig, i) {{ return [orig, d.sig_n[i]]; }});
+  var split = d.yuan_x_last;
+  var sx = [], sy = [], so = [], sn = [];
+  var dx = [], dy = [], do_ = [], dn = [];
+  for (var i = 0; i < d.sig_x.length; i++) {{
+    if (d.sig_x[i] <= split) {{ sx.push(d.sig_x[i]); sy.push(d.sig_y[i]); so.push(d.sig_x_orig[i]); sn.push(d.sig_n[i]); }}
+    if (d.sig_x[i] >= split) {{ dx.push(d.sig_x[i]); dy.push(d.sig_y[i]); do_.push(d.sig_x_orig[i]); dn.push(d.sig_n[i]); }}
+  }}
+  var tplS = '%{{x}}: %{{y:.4f}}<br>Signal date: %{{customdata[0]}}<br>Companies: %{{customdata[1]}}<extra>Discount</extra>';
   return [
     {{
-      x: d.sig_x, y: d.sig_y,
+      x: sx, y: sy,
       mode: 'lines', name: 'Discount (12M change)',
-      line: {{color: C_MIT, width: 1.5}},
+      line: {{color: C_MIT, width: 1.5, dash: 'solid'}},
       connectgaps: false,
-      customdata: sigCustom,
-      hovertemplate: '%{{x}}: %{{y:.4f}}<br>Signal date: %{{customdata[0]}}<br>Companies: %{{customdata[1]}}<extra>Discount</extra>'
+      customdata: so.map(function(o, i) {{ return [o, sn[i]]; }}),
+      hovertemplate: tplS
+    }},
+    {{
+      x: dx, y: dy,
+      mode: 'lines', showlegend: false,
+      line: {{color: C_MIT, width: 1.5, dash: 'dash'}},
+      connectgaps: false,
+      customdata: do_.map(function(o, i) {{ return [o, dn[i]]; }}),
+      hovertemplate: tplS
     }},
     {{
       x: d.yuan_x, y: d.yuan_y,
@@ -682,7 +700,7 @@ print(f"  ERW last week avg: {_erw_avg.iloc[-1]['avg']*100:.1f}% (expect -42.6%)
 
 print("Chart 2 (Grafik 3)...")
 
-_disc3_select_html = build_firm_select("firm-select", _firms_js, default_hcode="00168")
+_disc3_select_html = build_firm_select("firm-select", _firms_js, default_hcode="")
 
 (DOCS / "chart_2_abschlag_je_aktie.html").write_text(f"""\
 <!DOCTYPE html>
@@ -761,25 +779,26 @@ function renderChart() {{
   var traces = [];
   var hasEichler  = selected.some(function(s) {{ return s.firm.gruppe === 'Eichler original'; }});
   var hasExtended = selected.some(function(s) {{ return s.firm.gruppe === 'Extended'; }});
+  var noFirms = selected.length === 0;
+  var showBothAvg = noFirms || (hasEichler && hasExtended);
 
-  if (hasEichler) {{
+  if (noFirms || hasEichler) {{
     var avg = DISCOUNT_DATA.averages.eichler;
     traces.push({{
       x: avg.dates, y: avg.values.map(function(v) {{ return v * 100; }}),
       mode: 'lines', name: 'Eichler average',
-      line: {{color: C_BLACK, width: 2}},
+      line: {{color: C_BLACK, width: 2, dash: 'solid'}},
       connectgaps: false,
       customdata: avg.counts,
       hovertemplate: '%{{x}}: %{{y:.1f}}% (%{{customdata}} co.)<extra>Eichler avg</extra>'
     }});
   }}
-  if (hasExtended) {{
+  if (noFirms || hasExtended) {{
     var avgE = DISCOUNT_DATA.averages.extended;
-    var dashStyle = (hasEichler && hasExtended) ? 'dash' : 'solid';
     traces.push({{
       x: avgE.dates, y: avgE.values.map(function(v) {{ return v * 100; }}),
       mode: 'lines', name: 'Extended average',
-      line: {{color: C_BLACK, width: 2, dash: dashStyle}},
+      line: {{color: C_BLACK, width: 2, dash: showBothAvg ? 'dash' : 'solid'}},
       connectgaps: false,
       customdata: avgE.counts,
       hovertemplate: '%{{x}}: %{{y:.1f}}% (%{{customdata}} co.)<extra>Extended avg</extra>'
@@ -818,8 +837,8 @@ document.getElementById('firm-select').addEventListener('change', function() {{
   addFirm(this.value);
 }});
 
-// Default: Tsingtao Brewery
-addFirm('00168');
+// Initial view: both averages, no firm selected
+renderChart();
 </script>
 <script>
 window.addEventListener('load', function() {{
@@ -1028,6 +1047,12 @@ _erw_data = [{"h_code":   str(r["h_code"]).zfill(5),
               "doc_const": round(float(r["doc_const"]) if pd.notna(r["doc_const"]) else 0, 3),
               "n": int(r["n_prognosen"])} for _, r in erw_p2_1j.iterrows()]
 
+# Extended average for lollipop view
+_erw_avg_vals = {
+    "doc_full":  round(float(erw_p2_1j["doc_full"].mean()), 3),
+    "doc_const": round(float(erw_p2_1j["doc_const"].dropna().mean()), 3),
+}
+
 # Build select for Extended 129 firms
 _erw_firms_for_select = []
 for d in _erw_data:
@@ -1042,7 +1067,7 @@ for d in _erw_data:
 _erw_firms_for_select.sort(key=lambda x: x["display_name"].lower())
 
 _erw_select_lines = ['<select id="erw-select" class="firm-select">\n',
-                     '  <option value="">Choose a company</option>\n']
+                     '  <option value="" selected>All companies</option>\n']
 for f in _erw_firms_for_select:
     cn = chinese_names.get(f["h_code"], "")
     _erw_select_lines.append(_opt(f["h_code"], f["display_name"], cn, f["gruppe"]))
@@ -1084,69 +1109,65 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
 <script>
 var EO_DATA  = {jdumps(_eo_data)};
 var ERW_DATA = {jdumps(_erw_data)};
+var ERW_AVG  = {jdumps(_erw_avg_vals)};
 var C_MIT = '{C_MIT}', C_OHNE = '{C_OHNE}', C_GRAY = '{C_GRAY}';
 var X_RANGE = {jdumps(X_RANGE_G6)};
-var currentGroup = 'eichler';
-var highlightCode = null;
+var _REF_SHAPE = [{{type:'line', x0:0.5, x1:0.5, y0:0, y1:1,
+                    yref:'paper', xref:'x', line:{{color:C_GRAY, dash:'dot', width:1}}}}];
 
 function sendH() {{
   var h = document.body.scrollHeight || 500;
   window.parent.postMessage({{iframeHeight: h}}, '*');
 }}
 
-function makeEichlerTraces() {{
-  var names = EO_DATA.map(function(r) {{ return r.name; }});
-  var lines = EO_DATA.map(function(r) {{
+function makeLollipopTraces(items) {{
+  var names = items.map(function(r) {{ return r.name; }});
+  var lines = items.map(function(r) {{
     return {{type:'scatter', mode:'lines',
       x:[r.doc_const, r.doc_full], y:[r.name, r.name],
       line:{{color:C_GRAY, width:1}}, showlegend:false, hoverinfo:'skip'}};
   }});
-  var mitTr = {{
-    x: EO_DATA.map(function(r) {{ return r.doc_full; }}),
-    y: names, mode: 'markers', name: 'with stocks',
-    marker: {{color: C_MIT, size: 10, symbol: 'circle'}},
-    hovertemplate: '%{{y}}: %{{x:.3f}}<extra>with stocks</extra>'
-  }};
-  var ohneTr = {{
-    x: EO_DATA.map(function(r) {{ return r.doc_const; }}),
-    y: names, mode: 'markers', name: 'without stocks',
-    marker: {{color: C_OHNE, size: 10, symbol: 'diamond'}},
-    hovertemplate: '%{{y}}: %{{x:.3f}}<extra>without stocks</extra>'
-  }};
-  return lines.concat([mitTr, ohneTr]);
+  return lines.concat([
+    {{x: items.map(function(r) {{ return r.doc_full; }}),  y: names,
+      mode:'markers', name:'with stocks',
+      marker:{{color:C_MIT,  size:10, symbol:'circle'}},
+      hovertemplate:'%{{y}}: %{{x:.3f}}<extra>with stocks</extra>'}},
+    {{x: items.map(function(r) {{ return r.doc_const; }}), y: names,
+      mode:'markers', name:'without stocks',
+      marker:{{color:C_OHNE, size:10, symbol:'diamond'}},
+      hovertemplate:'%{{y}}: %{{x:.3f}}<extra>without stocks</extra>'}}
+  ]);
 }}
 
-function makeExtendedTraces(hlCode) {{
-  var colors_full = ERW_DATA.map(function(r) {{
-    return (hlCode && r.h_code === hlCode) ? '#FFD700' : C_MIT;
-  }});
-  var sizes_full = ERW_DATA.map(function(r) {{
-    return (hlCode && r.h_code === hlCode) ? 14 : 7;
-  }});
-  var colors_konst = ERW_DATA.map(function(r) {{
-    return (hlCode && r.h_code === hlCode) ? '#FFD700' : C_OHNE;
-  }});
-  var custom = ERW_DATA.map(function(r) {{
-    return r.name + ' (' + r.h_code + '), n=' + r.n;
-  }});
+function makeEichlerTraces() {{
+  return makeLollipopTraces(EO_DATA);
+}}
+
+function makeExtendedScatterTraces() {{
+  var custom = ERW_DATA.map(function(r) {{ return r.name + ' (' + r.h_code + '), n=' + r.n; }});
   return [
-    {{
-      x: ERW_DATA.map(function(r) {{ return r.doc_full; }}),
+    {{x: ERW_DATA.map(function(r) {{ return r.doc_full; }}),
       y: ERW_DATA.map(function(_, i) {{ return i; }}),
-      mode: 'markers', name: 'with stocks',
-      marker: {{color: colors_full, size: sizes_full, symbol: 'circle'}},
+      mode:'markers', name:'with stocks',
+      marker:{{color:C_MIT, size:7, symbol:'circle'}},
       customdata: custom,
-      hovertemplate: '%{{customdata}}: %{{x:.3f}}<extra>with stocks</extra>'
-    }},
-    {{
-      x: ERW_DATA.map(function(r) {{ return r.doc_const; }}),
+      hovertemplate:'%{{customdata}}: %{{x:.3f}}<extra>with stocks</extra>'}},
+    {{x: ERW_DATA.map(function(r) {{ return r.doc_const; }}),
       y: ERW_DATA.map(function(_, i) {{ return i; }}),
-      mode: 'markers', name: 'without stocks',
-      marker: {{color: colors_konst, size: 5, symbol: 'diamond'}},
+      mode:'markers', name:'without stocks',
+      marker:{{color:C_OHNE, size:5, symbol:'diamond'}},
       customdata: custom,
-      hovertemplate: '%{{customdata}}: %{{x:.3f}}<extra>without stocks</extra>'
-    }}
+      hovertemplate:'%{{customdata}}: %{{x:.3f}}<extra>without stocks</extra>'}}
   ];
+}}
+
+function makeExtendedLollipop(hcode) {{
+  var firm = ERW_DATA.find(function(r) {{ return r.h_code === hcode; }});
+  if (!firm) return makeExtendedScatterTraces();
+  return makeLollipopTraces([
+    {{name: firm.name, doc_full: firm.doc_full, doc_const: firm.doc_const}},
+    {{name: 'Average of 129 companies', doc_full: ERW_AVG.doc_full, doc_const: ERW_AVG.doc_const}}
+  ]);
 }}
 
 function makeLayout(group) {{
@@ -1158,8 +1179,7 @@ function makeLayout(group) {{
       paper_bgcolor: '#fff', plot_bgcolor: '#fff',
       xaxis: {{range: X_RANGE, tickformat: '.0%', title: 'Hit rate'}},
       yaxis: {{title: ''}},
-      shapes: [{{type:'line', x0:0.5, x1:0.5, y0:0, y1:1,
-                 yref:'paper', xref:'x', line:{{color:C_GRAY, dash:'dot', width:1}}}}]
+      shapes: _REF_SHAPE
     }};
   }} else {{
     return {{
@@ -1169,39 +1189,45 @@ function makeLayout(group) {{
       paper_bgcolor: '#fff', plot_bgcolor: '#fff',
       xaxis: {{range: X_RANGE, tickformat: '.0%', title: 'Hit rate'}},
       yaxis: {{title: 'rank (sorted by hit rate)', showticklabels: false}},
-      shapes: [{{type:'line', x0:0.5, x1:0.5, y0:0, y1:1,
-                 yref:'paper', xref:'x', line:{{color:C_GRAY, dash:'dot', width:1}}}}]
+      shapes: _REF_SHAPE
     }};
   }}
+}}
+
+function makeLollipopLayout() {{
+  return {{
+    height: 200,
+    margin: {{t: 20, b: 50, l: 260, r: 40}},
+    legend: {{orientation: 'h', y: -0.28}},
+    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+    xaxis: {{range: X_RANGE, tickformat: '.0%', title: 'Hit rate'}},
+    yaxis: {{title: ''}},
+    shapes: _REF_SHAPE
+  }};
 }}
 
 Plotly.newPlot('chart', makeEichlerTraces(), makeLayout('eichler'), {{responsive: true}});
 setTimeout(sendH, 120);
 
 function switchGroup(g) {{
-  currentGroup = g;
-  highlightCode = null;
   document.querySelectorAll('.toggle-btn').forEach(function(b) {{ b.classList.remove('active'); }});
   document.getElementById('btn-' + g).classList.add('active');
   document.getElementById('note-eichler').style.display = g === 'eichler' ? '' : 'none';
   document.getElementById('erw-controls').style.display  = g === 'extended' ? 'block' : 'none';
   if (g === 'extended') {{ document.getElementById('erw-select').value = ''; }}
-  var traces = g === 'eichler' ? makeEichlerTraces() : makeExtendedTraces(null);
+  var traces = g === 'eichler' ? makeEichlerTraces() : makeExtendedScatterTraces();
   Plotly.react('chart', traces, makeLayout(g), {{responsive: true}});
   setTimeout(sendH, 80);
 }}
 
 document.getElementById('erw-select').addEventListener('change', function() {{
-  var q = this.value.trim().toLowerCase();
-  if (!q) {{ highlightCode = null; }}
-  else {{
-    var match = ERW_DATA.find(function(r) {{
-      return r.h_code === this.value || r.name.toLowerCase().includes(q);
-    }}.bind(this));
-    highlightCode = match ? match.h_code : null;
+  var hcode = this.value;
+  if (!hcode) {{
+    Plotly.react('chart', makeExtendedScatterTraces(), makeLayout('extended'), {{responsive: true}});
+  }} else {{
+    Plotly.react('chart', makeExtendedLollipop(hcode), makeLollipopLayout(), {{responsive: true}});
   }}
-  Plotly.react('chart', makeExtendedTraces(highlightCode), makeLayout('extended'), {{responsive: true}});
-  setTimeout(sendH, 60);
+  setTimeout(sendH, 80);
 }});
 </script>
 <script>
@@ -1260,7 +1286,7 @@ charts = [
      "Each dot shows how often the model correctly predicted the yuan's direction."),
 ]
 
-cards = "\n".join(INDEX_CARD.format(heading=h, subtitle=s, src=src)
+cards = "\n".join(INDEX_CARD.format(heading=h, subtitle=s, src=src, version=_VERSION)
                   for src, h, s in charts)
 
 fazit_text = (
@@ -1416,6 +1442,16 @@ print(f"  Grafik 6 EO n={len(eo_pair_df)} max={float(eo_pair_df['doc_full'].max(
       f"{'OK' if len(eo_pair_df)==17 and abs(float(eo_pair_df['doc_full'].max())-0.498)<0.001 else 'ABWEICHUNG'}")
 print(f"  Grafik 6 ERW n={len(erw_p2_1j)} max={float(erw_p2_1j['doc_full'].max()):.3f}: "
       f"{'OK' if len(erw_p2_1j)==129 and abs(float(erw_p2_1j['doc_full'].max())-0.619)<0.001 else 'ABWEICHUNG'}")
+print(f"  Grafik 6 ERW avg mit={_erw_avg_vals['doc_full']:.3f} (expect 0.497)"
+      f"  ohne={_erw_avg_vals['doc_const']:.3f} (expect 0.515)")
+_byd = erw_p2_1j[erw_p2_1j["h_code"].astype(str).str.zfill(5) == "01211"]
+if not _byd.empty:
+    print(f"  Grafik 6 BYD mit={float(_byd['doc_full'].iloc[0]):.3f} (expect 0.506)"
+          f"  ohne={float(_byd['doc_const'].iloc[0]):.3f} (expect 0.496)")
+_ccb = erw_p2_1j[erw_p2_1j["h_code"].astype(str).str.zfill(5) == "00939"]
+if not _ccb.empty:
+    print(f"  Grafik 6 CCB mit={float(_ccb['doc_full'].iloc[0]):.3f} (expect 0.484)"
+          f"  ohne={float(_ccb['doc_const'].iloc[0]):.3f} (expect 0.492)")
 
 print("\n=== Files ===")
 for fname in ["index.html", "data_discounts.js", "chart_1_abschlag_yuan.html",

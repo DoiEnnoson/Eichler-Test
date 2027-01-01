@@ -81,7 +81,7 @@ h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
 <div id="note-eichler" class="subtitle">No dot exceeds 50 percent.</div>
 <div id="erw-controls">
 <select id="erw-select" class="firm-select">
-  <option value="">Choose a company</option>
+  <option value="" selected>All companies</option>
     <option value="01288" data-gruppe="Extended">01288  Agricultural Bank of China Limited  农业银行</option>
     <option value="00753" data-gruppe="Extended">00753  Air China Limited  中国国航</option>
     <option value="02600" data-gruppe="Extended">02600  Aluminum Corporation of China Limited  中国铝业</option>
@@ -219,69 +219,65 @@ h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
 <script>
 var EO_DATA  = [{"name": "Yanzhou Coal Mining", "doc_full": 0.46, "doc_const": 0.492, "n": 620}, {"name": "Jiangsu Expressway", "doc_full": 0.461, "doc_const": 0.492, "n": 620}, {"name": "Hisense Kelon", "doc_full": 0.463, "doc_const": 0.492, "n": 620}, {"name": "Nanjing Panda Electronic", "doc_full": 0.465, "doc_const": 0.493, "n": 604}, {"name": "Guangzhou Shipyard International", "doc_full": 0.473, "doc_const": 0.476, "n": 565}, {"name": "Guangzhou Pharmaceutical", "doc_full": 0.473, "doc_const": 0.476, "n": 605}, {"name": "Beiren Printing Machines", "doc_full": 0.474, "doc_const": 0.484, "n": 591}, {"name": "Luoyang Glass", "doc_full": 0.476, "doc_const": 0.489, "n": 567}, {"name": "Tsingtao Brewery", "doc_full": 0.477, "doc_const": 0.492, "n": 620}, {"name": "Dongfang Electric", "doc_full": 0.478, "doc_const": 0.495, "n": 604}, {"name": "Maanshan Iron & Steel", "doc_full": 0.479, "doc_const": 0.492, "n": 620}, {"name": "Sinopec Shanghai Petrochemicals", "doc_full": 0.482, "doc_const": 0.495, "n": 620}, {"name": "Angang Steel", "doc_full": 0.485, "doc_const": 0.492, "n": 620}, {"name": "Shandong Xinhua Pharmaceutical", "doc_full": 0.49, "doc_const": 0.482, "n": 608}, {"name": "Sinopec Yizheng Chemical Fibre", "doc_full": 0.492, "doc_const": 0.482, "n": 600}, {"name": "China Eastern Airlines", "doc_full": 0.496, "doc_const": 0.494, "n": 619}, {"name": "Tianjin Capital Environmental", "doc_full": 0.498, "doc_const": 0.492, "n": 620}];
 var ERW_DATA = [{"h_code": "06066", "name": "China Securities Co., Ltd.", "doc_full": 0.452, "doc_const": 0.487, "n": 279}, {"h_code": "02727", "name": "Shanghai Electric Group Company Limited", "doc_full": 0.456, "doc_const": 0.488, "n": 568}, {"h_code": "00763", "name": "ZTE Corporation", "doc_full": 0.457, "doc_const": 0.488, "n": 609}, {"h_code": "01513", "name": "Livzon Pharmaceutical Group Inc.", "doc_full": 0.461, "doc_const": 0.483, "n": 505}, {"h_code": "02068", "name": "China Aluminum International Engineering Corporation Limited", "doc_full": 0.462, "doc_const": 0.5, "n": 266}, {"h_code": "01339", "name": "The People's Insurance Company (Group) of China Limited", "doc_full": 0.463, "doc_const": 0.502, "n": 259}, {"h_code": "01812", "name": "Shandong Chenming Paper Holdings Limited", "doc_full": 0.464, "doc_const": 0.494, "n": 619}, {"h_code": "01138", "name": "COSCO SHIPPING Energy Transportation Co., Ltd.", "doc_full": 0.465, "doc_const": 0.485, "n": 600}, {"h_code": "06886", "name": "Huatai Securities Co., Ltd.", "doc_full": 0.466, "doc_const": 0.488, "n": 436}, {"h_code": "02899", "name": "Zijin Mining Group Co., Ltd.", "doc_full": 0.466, "doc_const": 0.497, "n": 616}, {"h_code": "02039", "name": "China International Marine Containers (Group) Co., Ltd.", "doc_full": 0.466, "doc_const": 0.491, "n": 562}, {"h_code": "06030", "name": "CITIC Securities Company Limited", "doc_full": 0.467, "doc_const": 0.491, "n": 619}, {"h_code": "06869", "name": "Yangtze Optical Fibre and Cable Joint Stock Limited Company", "doc_full": 0.467, "doc_const": 0.493, "n": 274}, {"h_code": "02866", "name": "COSCO Shipping Development Co., Ltd.", "doc_full": 0.467, "doc_const": 0.484, "n": 599}, {"h_code": "06818", "name": "China Everbright Bank Company Limited", "doc_full": 0.468, "doc_const": 0.495, "n": 511}, {"h_code": "02600", "name": "Aluminum Corporation of China Limited", "doc_full": 0.468, "doc_const": 0.48, "n": 598}, {"h_code": "03993", "name": "CMOC Group Limited", "doc_full": 0.469, "doc_const": 0.492, "n": 569}, {"h_code": "02338", "name": "Weichai Power Co., Ltd.", "doc_full": 0.469, "doc_const": 0.492, "n": 620}, {"h_code": "02218", "name": "Yantai North Andre Juice Co., Ltd.", "doc_full": 0.47, "doc_const": 0.548, "n": 166}, {"h_code": "02333", "name": "Great Wall Motor Company Limited", "doc_full": 0.471, "doc_const": 0.487, "n": 616}, {"h_code": "02883", "name": "China Oilfield Services Limited", "doc_full": 0.471, "doc_const": 0.492, "n": 620}, {"h_code": "02238", "name": "Guangzhou Automobile Group Co., Ltd.", "doc_full": 0.472, "doc_const": 0.495, "n": 598}, {"h_code": "01618", "name": "Metallurgical Corporation of China Ltd.", "doc_full": 0.473, "doc_const": 0.483, "n": 605}, {"h_code": "01528", "name": "Red Star Macalline Group Corporation Ltd.", "doc_full": 0.473, "doc_const": 0.483, "n": 302}, {"h_code": "01787", "name": "Shandong Gold Mining Co., Ltd.", "doc_full": 0.474, "doc_const": 0.5, "n": 266}, {"h_code": "02628", "name": "China Life Insurance Company Limited", "doc_full": 0.474, "doc_const": 0.492, "n": 620}, {"h_code": "01772", "name": "Ganfeng Lithium Group Co., Ltd.", "doc_full": 0.475, "doc_const": 0.502, "n": 265}, {"h_code": "02196", "name": "Shanghai Fosun Pharmaceutical (Group) Co., Ltd.", "doc_full": 0.476, "doc_const": 0.496, "n": 567}, {"h_code": "03606", "name": "Fuyao Glass Industry Group Co., Ltd.", "doc_full": 0.476, "doc_const": 0.494, "n": 445}, {"h_code": "01898", "name": "China Coal Energy Company Limited", "doc_full": 0.477, "doc_const": 0.492, "n": 620}, {"h_code": "02601", "name": "China Pacific Insurance (Group) Co., Ltd.", "doc_full": 0.477, "doc_const": 0.492, "n": 620}, {"h_code": "00991", "name": "Datang International Power Generation Co., Ltd.", "doc_full": 0.478, "doc_const": 0.491, "n": 619}, {"h_code": "03678", "name": "Soho Holly Futures Co., Ltd.", "doc_full": 0.479, "doc_const": 0.592, "n": 71}, {"h_code": "01398", "name": "Industrial and Commercial Bank of China Limited", "doc_full": 0.479, "doc_const": 0.492, "n": 620}, {"h_code": "00390", "name": "China Railway Group Limited", "doc_full": 0.479, "doc_const": 0.473, "n": 603}, {"h_code": "01456", "name": "Guolian Minsheng Securities Company Limited", "doc_full": 0.479, "doc_const": 0.532, "n": 169}, {"h_code": "00753", "name": "Air China Limited", "doc_full": 0.48, "doc_const": 0.491, "n": 617}, {"h_code": "01071", "name": "Huadian Power International Corporation Limited", "doc_full": 0.48, "doc_const": 0.493, "n": 619}, {"h_code": "00981", "name": "Semiconductor Manufacturing International Corporation", "doc_full": 0.48, "doc_const": 0.549, "n": 175}, {"h_code": "03969", "name": "China Railway Signal and Communication Corporation Limited", "doc_full": 0.48, "doc_const": 0.511, "n": 225}, {"h_code": "09989", "name": "Shenzhen Hepalink Pharmaceutical Group Co., Ltd.", "doc_full": 0.48, "doc_const": 0.548, "n": 177}, {"h_code": "02016", "name": "China Zheshang Bank Co., Ltd.", "doc_full": 0.481, "doc_const": 0.519, "n": 206}, {"h_code": "01157", "name": "Zoomlion Heavy Industry Science and Technology Co., Ltd.", "doc_full": 0.481, "doc_const": 0.492, "n": 620}, {"h_code": "01375", "name": "Central China Securities Co., Ltd.", "doc_full": 0.482, "doc_const": 0.507, "n": 355}, {"h_code": "00038", "name": "First Tractor Company Limited", "doc_full": 0.482, "doc_const": 0.492, "n": 579}, {"h_code": "03988", "name": "Bank of China Limited", "doc_full": 0.482, "doc_const": 0.492, "n": 620}, {"h_code": "00857", "name": "PetroChina Company Limited", "doc_full": 0.482, "doc_const": 0.492, "n": 620}, {"h_code": "00525", "name": "Guangshen Railway Company Limited", "doc_full": 0.482, "doc_const": 0.492, "n": 620}, {"h_code": "00386", "name": "China Petroleum and Chemical Corporation", "doc_full": 0.482, "doc_const": 0.492, "n": 620}, {"h_code": "00895", "name": "Dongjiang Environmental Company Limited", "doc_full": 0.483, "doc_const": 0.51, "n": 582}, {"h_code": "02009", "name": "BBMG Corporation", "doc_full": 0.483, "doc_const": 0.494, "n": 619}, {"h_code": "00939", "name": "China Construction Bank Corporation", "doc_full": 0.484, "doc_const": 0.492, "n": 620}, {"h_code": "01800", "name": "China Communications Construction Company Limited", "doc_full": 0.485, "doc_const": 0.495, "n": 602}, {"h_code": "00811", "name": "Xinhua Winshare Publishing and Media Co., Ltd.", "doc_full": 0.485, "doc_const": 0.501, "n": 375}, {"h_code": "00995", "name": "Anhui Expressway Company Limited", "doc_full": 0.485, "doc_const": 0.492, "n": 618}, {"h_code": "03347", "name": "Hangzhou Tigermed Consulting Co., Ltd.", "doc_full": 0.485, "doc_const": 0.549, "n": 173}, {"h_code": "02607", "name": "Shanghai Pharmaceuticals Holding Co., Ltd.", "doc_full": 0.485, "doc_const": 0.492, "n": 620}, {"h_code": "03328", "name": "Bank of Communications Co., Ltd.", "doc_full": 0.485, "doc_const": 0.492, "n": 620}, {"h_code": "01330", "name": "Dynagreen Environmental Protection Group Co., Ltd.", "doc_full": 0.486, "doc_const": 0.482, "n": 282}, {"h_code": "03369", "name": "Qinhuangdao Port Co., Ltd.", "doc_full": 0.486, "doc_const": 0.505, "n": 325}, {"h_code": "01336", "name": "New China Life Insurance Company Ltd.", "doc_full": 0.487, "doc_const": 0.495, "n": 608}, {"h_code": "01088", "name": "China Shenhua Energy Company Limited", "doc_full": 0.487, "doc_const": 0.492, "n": 606}, {"h_code": "00998", "name": "China CITIC Bank Corporation Limited", "doc_full": 0.487, "doc_const": 0.492, "n": 620}, {"h_code": "01288", "name": "Agricultural Bank of China Limited", "doc_full": 0.487, "doc_const": 0.492, "n": 620}, {"h_code": "01186", "name": "China Railway Construction Corporation Limited", "doc_full": 0.487, "doc_const": 0.49, "n": 620}, {"h_code": "01919", "name": "COSCO Shipping Holdings Co., Ltd.", "doc_full": 0.487, "doc_const": 0.487, "n": 591}, {"h_code": "02359", "name": "WuXi AppTec Co., Ltd.", "doc_full": 0.488, "doc_const": 0.5, "n": 256}, {"h_code": "01766", "name": "CRRC Corporation Limited", "doc_full": 0.488, "doc_const": 0.497, "n": 604}, {"h_code": "00902", "name": "Huaneng Power International, Inc.", "doc_full": 0.489, "doc_const": 0.492, "n": 620}, {"h_code": "00588", "name": "Beijing North Star Company Limited", "doc_full": 0.489, "doc_const": 0.495, "n": 618}, {"h_code": "02611", "name": "Guotai Haitong Securities Co., Ltd.", "doc_full": 0.491, "doc_const": 0.494, "n": 338}, {"h_code": "00564", "name": "ZCZL Industrial Technology Group Company Limited", "doc_full": 0.491, "doc_const": 0.497, "n": 527}, {"h_code": "03866", "name": "Bank of Qingdao Co., Ltd.", "doc_full": 0.492, "doc_const": 0.488, "n": 242}, {"h_code": "00548", "name": "Shenzhen Expressway Corporation Limited", "doc_full": 0.492, "doc_const": 0.492, "n": 620}, {"h_code": "02880", "name": "Liaoning Port Co., Ltd.", "doc_full": 0.493, "doc_const": 0.492, "n": 618}, {"h_code": "00358", "name": "Jiangxi Copper Company Limited", "doc_full": 0.495, "doc_const": 0.493, "n": 620}, {"h_code": "06806", "name": "Shenwan Hongyuan Group Co., Ltd.", "doc_full": 0.496, "doc_const": 0.504, "n": 238}, {"h_code": "03968", "name": "China Merchants Bank Co., Ltd.", "doc_full": 0.496, "doc_const": 0.493, "n": 619}, {"h_code": "01988", "name": "China Minsheng Banking Corp., Ltd.", "doc_full": 0.497, "doc_const": 0.492, "n": 620}, {"h_code": "02318", "name": "Ping An Insurance (Group) Company of China, Ltd.", "doc_full": 0.497, "doc_const": 0.492, "n": 620}, {"h_code": "01055", "name": "China Southern Airlines Company Limited", "doc_full": 0.497, "doc_const": 0.492, "n": 620}, {"h_code": "03958", "name": "Orient Securities Company Limited", "doc_full": 0.499, "doc_const": 0.501, "n": 379}, {"h_code": "00914", "name": "Anhui Conch Cement Company Limited", "doc_full": 0.499, "doc_const": 0.493, "n": 619}, {"h_code": "00598", "name": "Sinotrans Limited", "doc_full": 0.5, "doc_const": 0.5, "n": 250}, {"h_code": "01057", "name": "Zhejiang Shibao Co., Ltd.", "doc_full": 0.502, "doc_const": 0.485, "n": 538}, {"h_code": "03618", "name": "Chongqing Rural Commercial Bank Co., Ltd.", "doc_full": 0.502, "doc_const": 0.521, "n": 211}, {"h_code": "00568", "name": "Shandong Molong Petroleum Machinery Company Limited", "doc_full": 0.502, "doc_const": 0.493, "n": 619}, {"h_code": "02208", "name": "Goldwind Science and Technology Co., Ltd.", "doc_full": 0.505, "doc_const": 0.492, "n": 620}, {"h_code": "01349", "name": "Shanghai Fudan-Zhangjiang Bio-Pharmaceutical Co., Ltd.", "doc_full": 0.506, "doc_const": 0.55, "n": 180}, {"h_code": "01211", "name": "BYD Company Limited", "doc_full": 0.506, "doc_const": 0.496, "n": 619}, {"h_code": "06865", "name": "Flat Glass Group Co., Ltd.", "doc_full": 0.506, "doc_const": 0.498, "n": 243}, {"h_code": "06690", "name": "Haier Smart Home Co., Ltd.", "doc_full": 0.506, "doc_const": 0.558, "n": 154}, {"h_code": "01776", "name": "GF Securities Co., Ltd.", "doc_full": 0.507, "doc_const": 0.495, "n": 444}, {"h_code": "06196", "name": "Bank of Zhengzhou Co., Ltd.", "doc_full": 0.507, "doc_const": 0.5, "n": 268}, {"h_code": "01053", "name": "Chongqing Iron and Steel Company Limited", "doc_full": 0.508, "doc_const": 0.501, "n": 545}, {"h_code": "03996", "name": "China Energy Engineering Corporation Limited", "doc_full": 0.509, "doc_const": 0.579, "n": 114}, {"h_code": "00107", "name": "Sichuan Expressway Group Company Limited", "doc_full": 0.509, "doc_const": 0.489, "n": 611}, {"h_code": "06099", "name": "China Merchants Securities Co., Ltd.", "doc_full": 0.509, "doc_const": 0.501, "n": 367}, {"h_code": "06680", "name": "JL Mag Rare-Earth Co., Ltd.", "doc_full": 0.51, "doc_const": 0.612, "n": 98}, {"h_code": "00956", "name": "China Suntien Green Energy Corporation Limited", "doc_full": 0.511, "doc_const": 0.545, "n": 178}, {"h_code": "03759", "name": "Pharmaron Beijing Co., Ltd.", "doc_full": 0.512, "doc_const": 0.527, "n": 207}, {"h_code": "03898", "name": "Zhuzhou CRRC Times Electric Co., Ltd.", "doc_full": 0.513, "doc_const": 0.581, "n": 117}, {"h_code": "09696", "name": "Tianqi Lithium Corporation", "doc_full": 0.513, "doc_const": 0.568, "n": 74}, {"h_code": "02202", "name": "China Vanke Co., Ltd.", "doc_full": 0.516, "doc_const": 0.496, "n": 484}, {"h_code": "06826", "name": "Shanghai Haohai Biological Technology Co., Ltd.", "doc_full": 0.517, "doc_const": 0.521, "n": 211}, {"h_code": "01635", "name": "Shanghai Dazhong Public Utilities (Group) Co., Ltd.", "doc_full": 0.517, "doc_const": 0.508, "n": 360}, {"h_code": "01877", "name": "Shanghai Junshi Biosciences Co., Ltd.", "doc_full": 0.517, "doc_const": 0.551, "n": 176}, {"h_code": "01963", "name": "Bank of Chongqing Co., Ltd.", "doc_full": 0.52, "doc_const": 0.554, "n": 148}, {"h_code": "01816", "name": "CGN Power Co., Ltd.", "doc_full": 0.523, "doc_const": 0.518, "n": 220}, {"h_code": "06881", "name": "China Galaxy Securities Co., Ltd.", "doc_full": 0.523, "doc_const": 0.506, "n": 352}, {"h_code": "06127", "name": "Joinn Laboratories (China) Co., Ltd.", "doc_full": 0.524, "doc_const": 0.559, "n": 145}, {"h_code": "00728", "name": "China Telecom Corporation Limited", "doc_full": 0.525, "doc_const": 0.575, "n": 120}, {"h_code": "00916", "name": "China Longyuan Power Group Corporation Limited", "doc_full": 0.526, "doc_const": 0.608, "n": 97}, {"h_code": "06821", "name": "Asymchem Laboratories (Tianjin) Co., Ltd.", "doc_full": 0.529, "doc_const": 0.606, "n": 104}, {"h_code": "06185", "name": "CanSino Biologics Inc.", "doc_full": 0.535, "doc_const": 0.546, "n": 172}, {"h_code": "09995", "name": "RemeGen Co., Ltd.", "doc_full": 0.539, "doc_const": 0.607, "n": 89}, {"h_code": "00941", "name": "China Mobile Limited", "doc_full": 0.54, "doc_const": 0.61, "n": 100}, {"h_code": "06198", "name": "Qingdao Port International Co., Ltd.", "doc_full": 0.542, "doc_const": 0.498, "n": 249}, {"h_code": "01880", "name": "China Tourism Group Duty Free Corporation Limited", "doc_full": 0.544, "doc_const": 0.603, "n": 68}, {"h_code": "01658", "name": "Postal Savings Bank of China Co., Ltd.", "doc_full": 0.546, "doc_const": 0.532, "n": 205}, {"h_code": "00883", "name": "CNOOC Limited", "doc_full": 0.546, "doc_const": 0.593, "n": 86}, {"h_code": "06178", "name": "Everbright Securities Company Limited", "doc_full": 0.548, "doc_const": 0.497, "n": 374}, {"h_code": "01385", "name": "Shanghai Fudan Microelectronics Group Co., Ltd.", "doc_full": 0.549, "doc_const": 0.574, "n": 122}, {"h_code": "06655", "name": "Huaxin Building Materials Group Co., Ltd.", "doc_full": 0.573, "doc_const": 0.607, "n": 89}, {"h_code": "02402", "name": "Beijing SinoHytec Co., Ltd.", "doc_full": 0.575, "doc_const": 0.575, "n": 47}, {"h_code": "03908", "name": "China International Capital Corporation Limited", "doc_full": 0.576, "doc_const": 0.57, "n": 158}, {"h_code": "06160", "name": "BeOne Medicines Ltd.", "doc_full": 0.583, "doc_const": 0.612, "n": 103}, {"h_code": "01858", "name": "Beijing Chunlizhengda Medical Instruments Co., Ltd.", "doc_full": 0.594, "doc_const": 0.614, "n": 101}, {"h_code": "09969", "name": "InnoCare Pharma Limited", "doc_full": 0.619, "doc_const": 0.619, "n": 63}];
+var ERW_AVG  = {"doc_full": 0.497, "doc_const": 0.515};
 var C_MIT = '#911314', C_OHNE = '#42645F', C_GRAY = '#888888';
 var X_RANGE = [0.35, 0.7];
-var currentGroup = 'eichler';
-var highlightCode = null;
+var _REF_SHAPE = [{type:'line', x0:0.5, x1:0.5, y0:0, y1:1,
+                    yref:'paper', xref:'x', line:{color:C_GRAY, dash:'dot', width:1}}];
 
 function sendH() {
   var h = document.body.scrollHeight || 500;
   window.parent.postMessage({iframeHeight: h}, '*');
 }
 
-function makeEichlerTraces() {
-  var names = EO_DATA.map(function(r) { return r.name; });
-  var lines = EO_DATA.map(function(r) {
+function makeLollipopTraces(items) {
+  var names = items.map(function(r) { return r.name; });
+  var lines = items.map(function(r) {
     return {type:'scatter', mode:'lines',
       x:[r.doc_const, r.doc_full], y:[r.name, r.name],
       line:{color:C_GRAY, width:1}, showlegend:false, hoverinfo:'skip'};
   });
-  var mitTr = {
-    x: EO_DATA.map(function(r) { return r.doc_full; }),
-    y: names, mode: 'markers', name: 'with stocks',
-    marker: {color: C_MIT, size: 10, symbol: 'circle'},
-    hovertemplate: '%{y}: %{x:.3f}<extra>with stocks</extra>'
-  };
-  var ohneTr = {
-    x: EO_DATA.map(function(r) { return r.doc_const; }),
-    y: names, mode: 'markers', name: 'without stocks',
-    marker: {color: C_OHNE, size: 10, symbol: 'diamond'},
-    hovertemplate: '%{y}: %{x:.3f}<extra>without stocks</extra>'
-  };
-  return lines.concat([mitTr, ohneTr]);
+  return lines.concat([
+    {x: items.map(function(r) { return r.doc_full; }),  y: names,
+      mode:'markers', name:'with stocks',
+      marker:{color:C_MIT,  size:10, symbol:'circle'},
+      hovertemplate:'%{y}: %{x:.3f}<extra>with stocks</extra>'},
+    {x: items.map(function(r) { return r.doc_const; }), y: names,
+      mode:'markers', name:'without stocks',
+      marker:{color:C_OHNE, size:10, symbol:'diamond'},
+      hovertemplate:'%{y}: %{x:.3f}<extra>without stocks</extra>'}
+  ]);
 }
 
-function makeExtendedTraces(hlCode) {
-  var colors_full = ERW_DATA.map(function(r) {
-    return (hlCode && r.h_code === hlCode) ? '#FFD700' : C_MIT;
-  });
-  var sizes_full = ERW_DATA.map(function(r) {
-    return (hlCode && r.h_code === hlCode) ? 14 : 7;
-  });
-  var colors_konst = ERW_DATA.map(function(r) {
-    return (hlCode && r.h_code === hlCode) ? '#FFD700' : C_OHNE;
-  });
-  var custom = ERW_DATA.map(function(r) {
-    return r.name + ' (' + r.h_code + '), n=' + r.n;
-  });
+function makeEichlerTraces() {
+  return makeLollipopTraces(EO_DATA);
+}
+
+function makeExtendedScatterTraces() {
+  var custom = ERW_DATA.map(function(r) { return r.name + ' (' + r.h_code + '), n=' + r.n; });
   return [
-    {
-      x: ERW_DATA.map(function(r) { return r.doc_full; }),
+    {x: ERW_DATA.map(function(r) { return r.doc_full; }),
       y: ERW_DATA.map(function(_, i) { return i; }),
-      mode: 'markers', name: 'with stocks',
-      marker: {color: colors_full, size: sizes_full, symbol: 'circle'},
+      mode:'markers', name:'with stocks',
+      marker:{color:C_MIT, size:7, symbol:'circle'},
       customdata: custom,
-      hovertemplate: '%{customdata}: %{x:.3f}<extra>with stocks</extra>'
-    },
-    {
-      x: ERW_DATA.map(function(r) { return r.doc_const; }),
+      hovertemplate:'%{customdata}: %{x:.3f}<extra>with stocks</extra>'},
+    {x: ERW_DATA.map(function(r) { return r.doc_const; }),
       y: ERW_DATA.map(function(_, i) { return i; }),
-      mode: 'markers', name: 'without stocks',
-      marker: {color: colors_konst, size: 5, symbol: 'diamond'},
+      mode:'markers', name:'without stocks',
+      marker:{color:C_OHNE, size:5, symbol:'diamond'},
       customdata: custom,
-      hovertemplate: '%{customdata}: %{x:.3f}<extra>without stocks</extra>'
-    }
+      hovertemplate:'%{customdata}: %{x:.3f}<extra>without stocks</extra>'}
   ];
+}
+
+function makeExtendedLollipop(hcode) {
+  var firm = ERW_DATA.find(function(r) { return r.h_code === hcode; });
+  if (!firm) return makeExtendedScatterTraces();
+  return makeLollipopTraces([
+    {name: firm.name, doc_full: firm.doc_full, doc_const: firm.doc_const},
+    {name: 'Average of 129 companies', doc_full: ERW_AVG.doc_full, doc_const: ERW_AVG.doc_const}
+  ]);
 }
 
 function makeLayout(group) {
@@ -293,8 +289,7 @@ function makeLayout(group) {
       paper_bgcolor: '#fff', plot_bgcolor: '#fff',
       xaxis: {range: X_RANGE, tickformat: '.0%', title: 'Hit rate'},
       yaxis: {title: ''},
-      shapes: [{type:'line', x0:0.5, x1:0.5, y0:0, y1:1,
-                 yref:'paper', xref:'x', line:{color:C_GRAY, dash:'dot', width:1}}]
+      shapes: _REF_SHAPE
     };
   } else {
     return {
@@ -304,39 +299,45 @@ function makeLayout(group) {
       paper_bgcolor: '#fff', plot_bgcolor: '#fff',
       xaxis: {range: X_RANGE, tickformat: '.0%', title: 'Hit rate'},
       yaxis: {title: 'rank (sorted by hit rate)', showticklabels: false},
-      shapes: [{type:'line', x0:0.5, x1:0.5, y0:0, y1:1,
-                 yref:'paper', xref:'x', line:{color:C_GRAY, dash:'dot', width:1}}]
+      shapes: _REF_SHAPE
     };
   }
+}
+
+function makeLollipopLayout() {
+  return {
+    height: 200,
+    margin: {t: 20, b: 50, l: 260, r: 40},
+    legend: {orientation: 'h', y: -0.28},
+    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+    xaxis: {range: X_RANGE, tickformat: '.0%', title: 'Hit rate'},
+    yaxis: {title: ''},
+    shapes: _REF_SHAPE
+  };
 }
 
 Plotly.newPlot('chart', makeEichlerTraces(), makeLayout('eichler'), {responsive: true});
 setTimeout(sendH, 120);
 
 function switchGroup(g) {
-  currentGroup = g;
-  highlightCode = null;
   document.querySelectorAll('.toggle-btn').forEach(function(b) { b.classList.remove('active'); });
   document.getElementById('btn-' + g).classList.add('active');
   document.getElementById('note-eichler').style.display = g === 'eichler' ? '' : 'none';
   document.getElementById('erw-controls').style.display  = g === 'extended' ? 'block' : 'none';
   if (g === 'extended') { document.getElementById('erw-select').value = ''; }
-  var traces = g === 'eichler' ? makeEichlerTraces() : makeExtendedTraces(null);
+  var traces = g === 'eichler' ? makeEichlerTraces() : makeExtendedScatterTraces();
   Plotly.react('chart', traces, makeLayout(g), {responsive: true});
   setTimeout(sendH, 80);
 }
 
 document.getElementById('erw-select').addEventListener('change', function() {
-  var q = this.value.trim().toLowerCase();
-  if (!q) { highlightCode = null; }
-  else {
-    var match = ERW_DATA.find(function(r) {
-      return r.h_code === this.value || r.name.toLowerCase().includes(q);
-    }.bind(this));
-    highlightCode = match ? match.h_code : null;
+  var hcode = this.value;
+  if (!hcode) {
+    Plotly.react('chart', makeExtendedScatterTraces(), makeLayout('extended'), {responsive: true});
+  } else {
+    Plotly.react('chart', makeExtendedLollipop(hcode), makeLollipopLayout(), {responsive: true});
   }
-  Plotly.react('chart', makeExtendedTraces(highlightCode), makeLayout('extended'), {responsive: true});
-  setTimeout(sendH, 60);
+  setTimeout(sendH, 80);
 });
 </script>
 <script>
