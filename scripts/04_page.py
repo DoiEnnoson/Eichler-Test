@@ -406,17 +406,19 @@ def build_firm_select(select_id, firms, default_hcode=""):
 print("Chart 6 (Grafik 1)...")
 
 _g1_data = {}
+_SHIFT = pd.Timedelta(days=364)
 for g_key, g_label in [("Eichler Original", "eichler"), ("Erweitert", "extended")]:
     sub = sig_df[sig_df["gruppe"] == g_key].sort_values("mittwoch")
     has_yuan = sub["yuan_vorher"].notna() & sub["yuan_danach"].notna()
     sub_y = sub[has_yuan]
     _g1_data[g_label] = {
-        "sig_x":  [_dstr(d) for d in sub["mittwoch"]],
-        "sig_y":  [round(float(v), 4) for v in sub["signal"]],
-        "sig_n":  [int(n) for n in sub["firmen"]],
-        "yuan_x": [_dstr(d) for d in sub_y["mittwoch"]],
-        "yuan_y": [round(float(-(r["yuan_danach"] / r["yuan_vorher"] - 1)), 5)
-                   for _, r in sub_y.iterrows()],
+        "sig_x":      [_dstr(d + _SHIFT) for d in sub["mittwoch"]],
+        "sig_x_orig": [_dstr(d) for d in sub["mittwoch"]],
+        "sig_y":      [round(float(v), 4) for v in sub["signal"]],
+        "sig_n":      [int(n) for n in sub["firmen"]],
+        "yuan_x":     [_dstr(d + _SHIFT) for d in sub_y["mittwoch"]],
+        "yuan_y":     [round(float(-(r["yuan_danach"] / r["yuan_vorher"] - 1)), 5)
+                       for _, r in sub_y.iterrows()],
     }
 
 # Fixed y-axis range covering both groups
@@ -427,8 +429,8 @@ _yuan_abs = max(abs(min(_all_yuan)), abs(max(_all_yuan)))
 _sig_range  = [float(round(-_sig_abs  * 1.10, 3)), float(round(_sig_abs  * 1.10, 3))]
 _yuan_range = [float(round(-_yuan_abs * 1.12, 4)), float(round(_yuan_abs * 1.12, 4))]
 
-# Fixed x-axis range: 2001-01-03 to 2026-12-23 (both groups)
-_g1_xrange = ["2001-01-03", "2026-12-23"]
+# Fixed x-axis range: signal dates shifted 364 days forward
+_g1_xrange = ["2002-01-02", "2027-12-22"]
 
 (DOCS / "chart_6_voraus.html").write_text(f"""\
 <!DOCTYPE html>
@@ -449,7 +451,7 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
 <body>
 <div class="chart-wrap">
 <h2>Does the Discount Lead the Yuan?</h2>
-<p class="subtitle">The red line shows how the discount changed. The green line shows how the yuan developed one year later. If both move similarly, there may be a signal in the discount.</p>
+<p class="subtitle">The red line shows how the discount changed. The green line shows how the yuan developed one year later. If both move similarly, there may be a signal in the discount. The red line is shifted forward by one year.</p>
 <div class="toggle-group">
   <button class="toggle-btn active" id="btn-eichler" onclick="switchGroup('eichler')">Eichler original<span class="count">17 companies</span></button>
   <button class="toggle-btn" id="btn-extended" onclick="switchGroup('extended')">Extended<span class="count">190 companies</span></button>
@@ -481,14 +483,15 @@ var SHAPES = [
 
 function makeTraces(g) {{
   var d = DATA[g];
+  var sigCustom = d.sig_x_orig.map(function(orig, i) {{ return [orig, d.sig_n[i]]; }});
   return [
     {{
       x: d.sig_x, y: d.sig_y,
       mode: 'lines', name: 'Discount (12M change)',
       line: {{color: C_MIT, width: 1.5}},
       connectgaps: false,
-      customdata: d.sig_n,
-      hovertemplate: '%{{x}}: %{{y:.4f}} (%{{customdata}} companies)<extra>Discount</extra>'
+      customdata: sigCustom,
+      hovertemplate: '%{{x}}: %{{y:.4f}}<br>Signal date: %{{customdata[0]}}<br>Companies: %{{customdata[1]}}<extra>Discount</extra>'
     }},
     {{
       x: d.yuan_x, y: d.yuan_y,
@@ -627,7 +630,7 @@ var layout = {{
   yaxis:  {{anchor: 'x', domain: [0.54, 1.0],
             title: 'Discount (%)', range: DISC_RANGE, tickformat: '.0f'}},
   yaxis2: {{anchor: 'x', domain: [0.0,  0.46],
-            title: 'Yuan weaker →', autorange: 'reversed'}},
+            title: 'Yuan stronger →', autorange: 'reversed'}},
   shapes: SHAPES
 }};
 
@@ -707,7 +710,7 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
 <div id="chart"></div>
 </div>
 <script>
-var CHIP_COLORS = ['{C_MIT}', '#C05050', '#D98080'];
+var CHIP_COLORS = ['{C_MIT}', '{C_OHNE}', '{C_EICH}'];
 var C_BLACK = '{C_BLACK}';
 
 var selected = [];
@@ -1072,7 +1075,7 @@ h2 {{ font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }}
   <button class="toggle-btn active" id="btn-eichler" onclick="switchGroup('eichler')">Eichler original<span class="count">17 companies</span></button>
   <button class="toggle-btn" id="btn-extended" onclick="switchGroup('extended')">Extended<span class="count">190 companies</span></button>
 </div>
-<div id="note-eichler">No dot exceeds 50 percent.</div>
+<div id="note-eichler" class="subtitle">No dot exceeds 50 percent.</div>
 <div id="erw-controls">
 {_erw_select_html}
 </div>
@@ -1383,7 +1386,15 @@ for g_key, g_label, expected in [
 ]:
     first = sig_df[sig_df["gruppe"] == g_key]["mittwoch"].min()
     ok    = first == pd.Timestamp(expected)
-    print(f"  Grafik 1 Erste Woche {g_label}: {_dstr(first)} ({'OK' if ok else 'ABWEICHUNG'})")
+    print(f"  Grafik 1 Erste Woche Signal {g_label}: {_dstr(first)} ({'OK' if ok else 'ABWEICHUNG'})")
+
+print(f"  Grafik 1 Shift Eichler: sig_x[0]={_g1_data['eichler']['sig_x'][0]} (expect 2002-01-02)"
+      f"  sig_x[-1]={_g1_data['eichler']['sig_x'][-1]} (expect 2027-12-22)")
+print(f"  Grafik 1 Shift Extended: sig_x[0]={_g1_data['extended']['sig_x'][0]}"
+      f"  yuan_x[-1]={_g1_data['extended']['yuan_x'][-1]} (expect 2026-12-23)")
+_erw_neg = [(x, y) for x, y in zip(_g1_data["extended"]["sig_x"], _g1_data["extended"]["sig_y"]) if y < 0]
+if _erw_neg:
+    print(f"  Grafik 1 Extended erste neg. Woche (shifted): {_erw_neg[0][0]} {_erw_neg[0][1]:.4f} (expect ~2027-06-09)")
 
 for g_label, last_val, expected in [
     ("EO",  float(_eo_avg.iloc[-1]["avg"]) * 100,  -53.3),
