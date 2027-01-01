@@ -17,30 +17,32 @@ body { margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #2
 .card h2 { font-size: 1.0rem; margin: 0 0 4px 0; color: #222; }
 .card .subtitle { font-size: 0.82rem; color: #555; margin-bottom: 10px; line-height: 1.4; }
 .iframe-wrap { width: 100%; }
-.iframe-wrap iframe { width: 100%; border: none; display: block; }
+.iframe-wrap iframe { width: 100%; border: none; display: block; min-height: 200px; }
 .open-link { display: inline-block; margin-top: 6px; font-size: 0.8rem; color: #42645F; text-decoration: none; }
 .open-link:hover { text-decoration: underline; }
 .footer { max-width: 900px; margin: 0 auto 32px auto; padding: 0 16px;
            font-size: 0.78rem; color: #888; line-height: 1.8; }
 @media (max-width: 480px) {
-  .iframe-wrap iframe { height: 420px; }
   .card { padding: 10px 10px 8px 10px; }
 }
 </style>
 <script>
 function resizeIframe(obj) {
-    obj.style.height = obj.contentDocument.documentElement.scrollHeight + 'px';
+  try {
+    if (!obj.contentDocument) return;
+    obj.style.height = (obj.contentDocument.documentElement.scrollHeight) + 'px';
+  } catch(e) {}
 }
 window.addEventListener('message', function(e) {
-    if (!e.data || !e.data.iframeHeight) return;
-    var frames = document.querySelectorAll('iframe');
-    for (var i = 0; i < frames.length; i++) {
-        try {
-            if (frames[i].contentWindow === e.source) {
-                frames[i].style.height = e.data.iframeHeight + 'px';
-            }
-        } catch(_) {}
-    }
+  if (!e.data || !e.data.iframeHeight) return;
+  var iframes = document.querySelectorAll('iframe');
+  for (var i = 0; i < iframes.length; i++) {
+    try {
+      if (iframes[i].contentWindow === e.source) {
+        iframes[i].style.height = e.data.iframeHeight + 'px';
+      }
+    } catch(_) {}
+  }
 });
 </script>
 </head>
@@ -49,7 +51,7 @@ window.addEventListener('message', function(e) {
   <h1>Eichler Test: H/A Discount and CNY Forecast</h1>
   <div class="datenstand">Data as of: 23 December 2026 | 17 share pairs (Eichler) + 190 (extended)</div>
   <div class="fazit">Eichler's results from 2005 to 2009 can be replicated. But the high hit rates at two and five years are not driven by the stocks: without them, the result is virtually identical. At those horizons, the model is simply tracking the yuan's appreciation trend of that era.</div>
-  <div style="margin:0 0 10px 0;font-size:0.78rem;color:#555;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+  <div style="margin:8px 0 10px 0;font-size:0.78rem;color:#555;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
   <span style="display:flex;align-items:center;gap:5px;">
     <svg width="32" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#888" stroke-width="1.5" stroke-dasharray="7,4"/></svg>
     End of US-Dollar Regime. Fixed exchange rate of 8.2765

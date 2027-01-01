@@ -70,6 +70,17 @@ var XLABELS = ["1 month", "2 months", "6 months", "1 year", "2 years", "5 years"
 var C_MIT = '#911314', C_OHNE = '#42645F', C_GRAY = '#888888';
 var state = {group: 'eichler', period: 'p1'};
 
+function sendH() {
+  var h = document.body.scrollHeight || 500;
+  window.parent.postMessage({iframeHeight: h}, '*');
+}
+
+var REF_LINE = {
+  x: [XLABELS[0], XLABELS[XLABELS.length-1]], y: [0.5, 0.5],
+  mode: 'lines', showlegend: false,
+  line: {color: C_GRAY, dash: 'dot', width: 1}
+};
+
 var layout = {
   barmode: 'group',
   height: 520,
@@ -83,28 +94,25 @@ function makeTraces() {
   var d = DATA[state.group][state.period];
   return [
     {name: 'with stocks',    x: XLABELS, y: d.mit,  type: 'bar', marker: {color: C_MIT}},
-    {name: 'without stocks', x: XLABELS, y: d.ohne, type: 'bar', marker: {color: C_OHNE}}
+    {name: 'without stocks', x: XLABELS, y: d.ohne, type: 'bar', marker: {color: C_OHNE}},
+    REF_LINE
   ];
 }
 
 Plotly.newPlot('chart', makeTraces(), layout, {responsive: true});
-// Add 50% reference line after render
-Plotly.addTraces('chart', [{
-  x: [XLABELS[0], XLABELS[XLABELS.length-1]], y: [0.5, 0.5],
-  mode: 'lines', showlegend: false,
-  line: {color: C_GRAY, dash: 'dot', width: 1}
-}]);
+setTimeout(sendH, 120);
+
+function redraw() {
+  Plotly.react('chart', makeTraces(), layout, {responsive: true});
+  setTimeout(sendH, 80);
+}
 
 function switchGroup(g) {
   state.group = g;
   document.querySelectorAll('#btn-eichler, #btn-extended')
     .forEach(function(b) { b.classList.remove('active'); });
   document.getElementById('btn-' + g).classList.add('active');
-  Plotly.react('chart', makeTraces().concat([{
-    x: [XLABELS[0], XLABELS[XLABELS.length-1]], y: [0.5, 0.5],
-    mode: 'lines', showlegend: false, line: {color: C_GRAY, dash: 'dot', width: 1}
-  }]), layout, {responsive: true});
-  window.parent.postMessage({iframeHeight: document.documentElement.scrollHeight}, '*');
+  redraw();
 }
 
 function switchPeriod(p) {
@@ -112,25 +120,14 @@ function switchPeriod(p) {
   document.querySelectorAll('#btn-p1, #btn-p2')
     .forEach(function(b) { b.classList.remove('active'); });
   document.getElementById('btn-' + p).classList.add('active');
-  Plotly.react('chart', makeTraces().concat([{
-    x: [XLABELS[0], XLABELS[XLABELS.length-1]], y: [0.5, 0.5],
-    mode: 'lines', showlegend: false, line: {color: C_GRAY, dash: 'dot', width: 1}
-  }]), layout, {responsive: true});
-  window.parent.postMessage({iframeHeight: document.documentElement.scrollHeight}, '*');
+  redraw();
 }
 </script>
 <script>
 window.addEventListener('load', function() {
-  function sendH() {
-    window.parent.postMessage(
-      {iframeHeight: document.documentElement.scrollHeight}, '*'
-    );
-  }
-  sendH();
+  setTimeout(sendH, 120);
   var el = document.getElementById('chart');
-  if (el && el.on) {
-    el.on('plotly_afterplot', sendH);
-  }
+  if (el && el.on) { el.on('plotly_afterplot', function() { setTimeout(sendH, 60); }); }
 });
 </script>
 </body>

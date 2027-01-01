@@ -11,29 +11,21 @@ body { margin: 0; background: #fff; font-family: Arial, sans-serif; }
 .chart-wrap { width: 100%; padding: 12px 8px; box-sizing: border-box; }
 h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
 .subtitle { font-size: 0.85rem; color: #555; margin-bottom: 10px; line-height: 1.4; }
-.search-row { position: relative; margin-bottom: 8px; }
-.search-input {
-  width: 100%; padding: 9px 12px; font-size: 0.9rem;
-  border: 1.5px solid #ccc; border-radius: 4px;
-  box-sizing: border-box; font-family: Arial, sans-serif;
+
+.firm-select {
+  width: 100%;
+  max-width: 520px;
+  padding: 9px 10px;
+  font-size: 0.88rem;
+  border: 1.5px solid #ccc;
+  border-radius: 4px;
+  font-family: monospace;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  background: #fff;
 }
-.search-input:focus { outline: none; border-color: #42645F; }
-.search-dropdown {
-  display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
-  background: #fff; border: 1px solid #ccc; border-top: none;
-  border-radius: 0 0 4px 4px; max-height: 260px; overflow-y: auto;
-}
-.search-dropdown.show { display: block; }
-.search-group-label {
-  padding: 4px 10px; font-size: 0.75rem; font-weight: bold;
-  color: #888; background: #f5f5f5; border-top: 1px solid #eee;
-}
-.search-item {
-  padding: 7px 12px; font-size: 0.85rem; cursor: pointer; color: #222;
-}
-.search-item:hover { background: #f0f0f0; }
-.search-item .code { font-size: 0.75rem; color: #888; margin-left: 6px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; min-height: 0; }
+.firm-select:focus { outline: none; border-color: #42645F; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .chip {
   display: flex; align-items: center; gap: 5px;
   padding: 4px 10px; border-radius: 12px;
@@ -43,87 +35,261 @@ h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
   background: none; border: none; color: inherit;
   cursor: pointer; font-size: 1rem; padding: 0; line-height: 1;
 }
+
 </style>
 </head>
 <body>
 <div class="chart-wrap">
 <h2>Discount by Share</h2>
-<p class="subtitle">Select a company to display its discount over time alongside the group average. Up to three companies can be compared simultaneously.</p>
-<div class="search-row">
-  <input class="search-input" id="search-input" type="text"
-         placeholder="Choose a company (name or code)..."
-         autocomplete="off"
-         oninput="onSearch(this.value)"
-         onfocus="onSearch(this.value)"
-         onblur="setTimeout(hideDropdown, 200)">
-  <div class="search-dropdown" id="search-dropdown"></div>
-</div>
+<p class="subtitle">Each line shows how strongly the discount of an individual share fluctuated over time.</p>
+<select id="firm-select" class="firm-select">
+  <option value="">Choose a company</option>
+  <optgroup label="Eichler original">
+    <option value="00347" data-gruppe="eichler">00347  Angang Steel Company Limited  鞍钢股份</option>
+    <option value="00187" data-gruppe="eichler">00187  Beijing Jingcheng Machinery Electric Company Limited (Beiren Printing Machines)  京城股份</option>
+    <option value="00670" data-gruppe="eichler">00670  China Eastern Airlines Corporation Limited  中国东航</option>
+    <option value="00317" data-gruppe="eichler">00317  CSSC Offshore and Marine Engineering (Group) Company Limited (Guangzhou Shipyard International)  中船防务</option>
+    <option value="01072" data-gruppe="eichler">01072  Dongfang Electric Corporation Limited  东方电气</option>
+    <option value="00874" data-gruppe="eichler">00874  Guangzhou Baiyunshan Pharmaceutical Holdings Company Limited (Guangzhou Pharmaceutical)  白云山</option>
+    <option value="00921" data-gruppe="eichler">00921  Hisense Home Appliances Group Co., Ltd. (Hisense Kelon)  海信家电</option>
+    <option value="00177" data-gruppe="eichler">00177  Jiangsu Expressway Company Limited  宁沪高速</option>
+    <option value="00323" data-gruppe="eichler">00323  Maanshan Iron and Steel Company Limited (Maanshan Iron & Steel)  马钢股份</option>
+    <option value="00553" data-gruppe="eichler">00553  Nanjing Panda Electronics Company Limited  南京熊猫</option>
+    <option value="00719" data-gruppe="eichler">00719  Shandong Xinhua Pharmaceutical Company Limited  新华制药</option>
+    <option value="01033" data-gruppe="eichler">01033  Sinopec Oilfield Service Corporation (Sinopec Yizheng Chemical Fibre)  石化油服</option>
+    <option value="00338" data-gruppe="eichler">00338  Sinopec Shanghai Petrochemical Company Limited (Sinopec Shanghai Petrochemicals)  上海石化</option>
+    <option value="01065" data-gruppe="eichler">01065  Tianjin Capital Environmental Protection Group Company Limited  创业环保</option>
+    <option value="01108" data-gruppe="eichler">01108  Triumph New Energy Company Limited (Luoyang Glass)  凯盛新能</option>
+    <option value="00168" data-gruppe="eichler" selected>00168  Tsingtao Brewery Company Limited  青岛啤酒</option>
+    <option value="01171" data-gruppe="eichler">01171  Yankuang Energy Group Company Limited (Yanzhou Coal Mining)  兖矿能源</option>
+  </optgroup>
+  <optgroup label="Extended">
+    <option value="01288" data-gruppe="extended">01288  Agricultural Bank of China Limited  农业银行</option>
+    <option value="00753" data-gruppe="extended">00753  Air China Limited  中国国航</option>
+    <option value="02600" data-gruppe="extended">02600  Aluminum Corporation of China Limited  中国铝业</option>
+    <option value="00914" data-gruppe="extended">00914  Anhui Conch Cement Company Limited  海螺水泥</option>
+    <option value="00995" data-gruppe="extended">00995  Anhui Expressway Company Limited  皖通高速</option>
+    <option value="02648" data-gruppe="extended">02648  Anjoy Foods Group Co., Ltd.  安井食品</option>
+    <option value="06821" data-gruppe="extended">06821  Asymchem Laboratories (Tianjin) Co., Ltd.  凯莱英</option>
+    <option value="03988" data-gruppe="extended">03988  Bank of China Limited  中国银行</option>
+    <option value="01963" data-gruppe="extended">01963  Bank of Chongqing Co., Ltd.  重庆银行</option>
+    <option value="03328" data-gruppe="extended">03328  Bank of Communications Co., Ltd.  交通银行</option>
+    <option value="03866" data-gruppe="extended">03866  Bank of Qingdao Co., Ltd.  青岛银行</option>
+    <option value="06196" data-gruppe="extended">06196  Bank of Zhengzhou Co., Ltd.  郑州银行</option>
+    <option value="02009" data-gruppe="extended">02009  BBMG Corporation  金隅集团</option>
+    <option value="06745" data-gruppe="extended">06745  Befar Group Co., Ltd.  滨化股份</option>
+    <option value="01858" data-gruppe="extended">01858  Beijing Chunlizhengda Medical Instruments Co., Ltd.  春立医疗</option>
+    <option value="00588" data-gruppe="extended">00588  Beijing North Star Company Limited  北辰实业</option>
+    <option value="02402" data-gruppe="extended">02402  Beijing SinoHytec Co., Ltd.  亿华通</option>
+    <option value="06160" data-gruppe="extended">06160  BeOne Medicines Ltd.  百济神州</option>
+    <option value="02315" data-gruppe="extended">02315  Biocytogen Pharmaceuticals (Beijing) Co., Ltd.  百奥赛图</option>
+    <option value="01211" data-gruppe="extended">01211  BYD Company Limited  比亚迪</option>
+    <option value="06185" data-gruppe="extended">06185  CanSino Biologics Inc.  康希诺</option>
+    <option value="01375" data-gruppe="extended">01375  Central China Securities Co., Ltd.  中原证券</option>
+    <option value="01816" data-gruppe="extended">01816  CGN Power Co., Ltd.  中国广核</option>
+    <option value="06951" data-gruppe="extended">06951  Chaozhou Three-Circle (Group) Co., Ltd.  三环集团</option>
+    <option value="06693" data-gruppe="extended">06693  Chifeng Jilong Gold Mining Group Limited  赤峰黄金</option>
+    <option value="02068" data-gruppe="extended">02068  China Aluminum International Engineering Corporation Limited  中铝国际</option>
+    <option value="00998" data-gruppe="extended">00998  China CITIC Bank Corporation Limited  中信银行</option>
+    <option value="01898" data-gruppe="extended">01898  China Coal Energy Company Limited  中煤能源</option>
+    <option value="01800" data-gruppe="extended">01800  China Communications Construction Company Limited  中国交建</option>
+    <option value="00939" data-gruppe="extended">00939  China Construction Bank Corporation  建设银行</option>
+    <option value="03996" data-gruppe="extended">03996  China Energy Engineering Corporation Limited  中国能建</option>
+    <option value="06818" data-gruppe="extended">06818  China Everbright Bank Company Limited  光大银行</option>
+    <option value="06881" data-gruppe="extended">06881  China Galaxy Securities Co., Ltd.  中国银河</option>
+    <option value="03908" data-gruppe="extended">03908  China International Capital Corporation Limited  中金公司</option>
+    <option value="02039" data-gruppe="extended">02039  China International Marine Containers (Group) Co., Ltd.  中集集团</option>
+    <option value="02628" data-gruppe="extended">02628  China Life Insurance Company Limited  中国人寿</option>
+    <option value="00916" data-gruppe="extended">00916  China Longyuan Power Group Corporation Limited  龙源电力</option>
+    <option value="03968" data-gruppe="extended">03968  China Merchants Bank Co., Ltd.  招商银行</option>
+    <option value="06099" data-gruppe="extended">06099  China Merchants Securities Co., Ltd.  招商证券</option>
+    <option value="01988" data-gruppe="extended">01988  China Minsheng Banking Corp., Ltd.  民生银行</option>
+    <option value="00941" data-gruppe="extended">00941  China Mobile Limited  中国移动</option>
+    <option value="02883" data-gruppe="extended">02883  China Oilfield Services Limited  中海油服</option>
+    <option value="02601" data-gruppe="extended">02601  China Pacific Insurance (Group) Co., Ltd.  中国太保</option>
+    <option value="00386" data-gruppe="extended">00386  China Petroleum and Chemical Corporation  中国石化</option>
+    <option value="01186" data-gruppe="extended">01186  China Railway Construction Corporation Limited  中国铁建</option>
+    <option value="00390" data-gruppe="extended">00390  China Railway Group Limited  中国中铁</option>
+    <option value="03969" data-gruppe="extended">03969  China Railway Signal and Communication Corporation Limited  中国通号</option>
+    <option value="06066" data-gruppe="extended">06066  China Securities Co., Ltd.  中信建投</option>
+    <option value="01088" data-gruppe="extended">01088  China Shenhua Energy Company Limited  中国神华</option>
+    <option value="01055" data-gruppe="extended">01055  China Southern Airlines Company Limited  南方航空</option>
+    <option value="00956" data-gruppe="extended">00956  China Suntien Green Energy Corporation Limited  新天绿能</option>
+    <option value="00728" data-gruppe="extended">00728  China Telecom Corporation Limited  中国电信</option>
+    <option value="01880" data-gruppe="extended">01880  China Tourism Group Duty Free Corporation Limited  中国中免</option>
+    <option value="02202" data-gruppe="extended">02202  China Vanke Co., Ltd.  万  科Ａ</option>
+    <option value="02016" data-gruppe="extended">02016  China Zheshang Bank Co., Ltd.  浙商银行</option>
+    <option value="01053" data-gruppe="extended">01053  Chongqing Iron and Steel Company Limited  重庆钢铁</option>
+    <option value="03618" data-gruppe="extended">03618  Chongqing Rural Commercial Bank Co., Ltd.  渝农商行</option>
+    <option value="06166" data-gruppe="extended">06166  CIG Shanghai Co., Ltd.  剑桥科技</option>
+    <option value="09630" data-gruppe="extended">09630  Circuit Fabology Microelectronics Equipment Co., Ltd.  芯碁微装</option>
+    <option value="06030" data-gruppe="extended">06030  CITIC Securities Company Limited  中信证券</option>
+    <option value="03993" data-gruppe="extended">03993  CMOC Group Limited  洛阳钼业</option>
+    <option value="02579" data-gruppe="extended">02579  CNGR Advanced Material Co., Ltd.  中伟新材</option>
+    <option value="00883" data-gruppe="extended">00883  CNOOC Limited  中国海油</option>
+    <option value="01187" data-gruppe="extended">01187  Cofoe Medical Technology Co., Ltd.  可孚医疗</option>
+    <option value="03750" data-gruppe="extended">03750  Contemporary Amperex Technology Co., Limited  宁德时代</option>
+    <option value="02866" data-gruppe="extended">02866  COSCO Shipping Development Co., Ltd.  中远海发</option>
+    <option value="01138" data-gruppe="extended">01138  COSCO SHIPPING Energy Transportation Co., Ltd.  中远海能</option>
+    <option value="01919" data-gruppe="extended">01919  COSCO Shipping Holdings Co., Ltd.  中远海控</option>
+    <option value="01766" data-gruppe="extended">01766  CRRC Corporation Limited  中国中车</option>
+    <option value="01081" data-gruppe="extended">01081  Dajin Heavy Industry Co., Ltd.  大金重工</option>
+    <option value="00991" data-gruppe="extended">00991  Datang International Power Generation Co., Ltd.  大唐发电</option>
+    <option value="01989" data-gruppe="extended">01989  Delton Technology (Guangzhou) Inc.  广合科技</option>
+    <option value="00895" data-gruppe="extended">00895  Dongjiang Environmental Company Limited  东江环保</option>
+    <option value="01330" data-gruppe="extended">01330  Dynagreen Environmental Protection Group Co., Ltd.  绿色动力</option>
+    <option value="09980" data-gruppe="extended">09980  Eastroc Beverage (Group) Co., Ltd.  东鹏饮料</option>
+    <option value="02715" data-gruppe="extended">02715  Estun Automation Co., Ltd.  埃斯顿</option>
+    <option value="06178" data-gruppe="extended">06178  Everbright Securities Company Limited  光大证券</option>
+    <option value="00038" data-gruppe="extended">00038  First Tractor Company Limited  一拖股份</option>
+    <option value="06865" data-gruppe="extended">06865  Flat Glass Group Co., Ltd.  福莱特</option>
+    <option value="01304" data-gruppe="extended">01304  Fortior Technology (Shenzhen) Co., Ltd.  峰岹科技</option>
+    <option value="03288" data-gruppe="extended">03288  Foshan Haitian Flavouring and Food Company Ltd.  海天味业</option>
+    <option value="03606" data-gruppe="extended">03606  Fuyao Glass Industry Group Co., Ltd.  福耀玻璃</option>
+    <option value="01772" data-gruppe="extended">01772  Ganfeng Lithium Group Co., Ltd.  赣锋锂业</option>
+    <option value="01776" data-gruppe="extended">01776  GF Securities Co., Ltd.  广发证券</option>
+    <option value="03986" data-gruppe="extended">03986  Giga Device Semiconductor Inc.  兆易创新</option>
+    <option value="02208" data-gruppe="extended">02208  Goldwind Science and Technology Co., Ltd.  金风科技</option>
+    <option value="02333" data-gruppe="extended">02333  Great Wall Motor Company Limited  长城汽车</option>
+    <option value="01377" data-gruppe="extended">01377  Guangdong Dtech Technology Co., Ltd.  鼎泰高科</option>
+    <option value="00525" data-gruppe="extended">00525  Guangshen Railway Company Limited  广深铁路</option>
+    <option value="02238" data-gruppe="extended">02238  Guangzhou Automobile Group Co., Ltd.  广汽集团</option>
+    <option value="01456" data-gruppe="extended">01456  Guolian Minsheng Securities Company Limited  国联民生</option>
+    <option value="02611" data-gruppe="extended">02611  Guotai Haitong Securities Co., Ltd.  国泰海通</option>
+    <option value="06690" data-gruppe="extended">06690  Haier Smart Home Co., Ltd.  海尔智家</option>
+    <option value="02865" data-gruppe="extended">02865  Hainan Drinda New Energy Technology Co., Ltd.  钧达股份</option>
+    <option value="03347" data-gruppe="extended">03347  Hangzhou Tigermed Consulting Co., Ltd.  泰格医药</option>
+    <option value="01347" data-gruppe="extended">01347  Hua Hong Grace Semiconductor Limited  华虹宏力</option>
+    <option value="01071" data-gruppe="extended">01071  Huadian Power International Corporation Limited  华电国际</option>
+    <option value="00902" data-gruppe="extended">00902  Huaneng Power International, Inc.  华能国际</option>
+    <option value="03296" data-gruppe="extended">03296  Huaqin Technology Co., Ltd.  华勤技术</option>
+    <option value="06886" data-gruppe="extended">06886  Huatai Securities Co., Ltd.  华泰证券</option>
+    <option value="06655" data-gruppe="extended">06655  Huaxin Building Materials Group Co., Ltd.  华新建材</option>
+    <option value="01398" data-gruppe="extended">01398  Industrial and Commercial Bank of China Limited  工商银行</option>
+    <option value="03223" data-gruppe="extended">03223  Ingenic Semiconductor Co., Ltd.  君正股份</option>
+    <option value="09969" data-gruppe="extended">09969  InnoCare Pharma Limited  诺诚健华</option>
+    <option value="01276" data-gruppe="extended">01276  Jiangsu Hengrui Pharmaceuticals Co., Ltd.  恒瑞医药</option>
+    <option value="02465" data-gruppe="extended">02465  Jiangsu Lopal Tech. Group Co., Ltd.  龙蟠科技</option>
+    <option value="00358" data-gruppe="extended">00358  Jiangxi Copper Company Limited  江西铜业</option>
+    <option value="06680" data-gruppe="extended">06680  JL Mag Rare-Earth Co., Ltd.  金力永磁</option>
+    <option value="06127" data-gruppe="extended">06127  Joinn Laboratories (China) Co., Ltd.  昭衍新药</option>
+    <option value="06613" data-gruppe="extended">06613  Lens Technology Co., Ltd.  蓝思科技</option>
+    <option value="02880" data-gruppe="extended">02880  Liaoning Port Co., Ltd.  辽港股份</option>
+    <option value="01688" data-gruppe="extended">01688  Lingyi iTech (Guangdong) Company  领益智造</option>
+    <option value="01513" data-gruppe="extended">01513  Livzon Pharmaceutical Group Inc.  丽珠集团</option>
+    <option value="02475" data-gruppe="extended">02475  Luxshare Precision Industry Co., Ltd.  立讯精密</option>
+    <option value="02245" data-gruppe="extended">02245  Lygend Resources and Technology Co., Ltd.  力勤资源</option>
+    <option value="02493" data-gruppe="extended">02493  Mabwell (Shanghai) Bioscience Co., Ltd.  迈威生物</option>
+    <option value="03268" data-gruppe="extended">03268  MeiG Smart Technology Co., Ltd.  美格智能</option>
+    <option value="01618" data-gruppe="extended">01618  Metallurgical Corporation of China Ltd.  中国中冶</option>
+    <option value="00300" data-gruppe="extended">00300  Midea Group Co., Ltd.  美的集团</option>
+    <option value="06809" data-gruppe="extended">06809  Montage Technology Co., Ltd.  澜起科技</option>
+    <option value="02714" data-gruppe="extended">02714  Muyuan Foods Group Co., Ltd.  牧原股份</option>
+    <option value="02691" data-gruppe="extended">02691  Nanhua Futures Co., Ltd.  南华期货</option>
+    <option value="01336" data-gruppe="extended">01336  New China Life Insurance Company Ltd.  新华保险</option>
+    <option value="02249" data-gruppe="extended">02249  Nexchip Semiconductor Corporation  晶合集成</option>
+    <option value="02701" data-gruppe="extended">02701  NSING TECHNOLOGIES INC.  国民技术</option>
+    <option value="03958" data-gruppe="extended">03958  Orient Securities Company Limited  东方证券</option>
+    <option value="00857" data-gruppe="extended">00857  PetroChina Company Limited  中国石油</option>
+    <option value="03759" data-gruppe="extended">03759  Pharmaron Beijing Co., Ltd.  康龙化成</option>
+    <option value="02318" data-gruppe="extended">02318  Ping An Insurance (Group) Company of China, Ltd.  中国平安</option>
+    <option value="01658" data-gruppe="extended">01658  Postal Savings Bank of China Co., Ltd.  邮储银行</option>
+    <option value="02768" data-gruppe="extended">02768  Qingdao Gon Technology Co., Ltd.  国恩股份</option>
+    <option value="06198" data-gruppe="extended">06198  Qingdao Port International Co., Ltd.  青岛港</option>
+    <option value="03369" data-gruppe="extended">03369  Qinhuangdao Port Co., Ltd.  秦港股份</option>
+    <option value="09607" data-gruppe="extended">09607  Red Avenue New Materials Group Co., Ltd.  彤程新材</option>
+    <option value="01528" data-gruppe="extended">01528  Red Star Macalline Group Corporation Ltd.  美凯龙</option>
+    <option value="09995" data-gruppe="extended">09995  RemeGen Co., Ltd.  荣昌生物</option>
+    <option value="00537" data-gruppe="extended">00537  Rigol Technologies Co., Ltd.  普源精电</option>
+    <option value="03757" data-gruppe="extended">03757  RoboTechnik Intelligent Technology Co., Ltd.  罗博特科</option>
+    <option value="06936" data-gruppe="extended">06936  S.F. Holding Co., Ltd.  顺丰控股</option>
+    <option value="06031" data-gruppe="extended">06031  Sany Heavy Industry Co., Ltd.  三一重工</option>
+    <option value="00981" data-gruppe="extended">00981  Semiconductor Manufacturing International Corporation  中芯国际</option>
+    <option value="09927" data-gruppe="extended">09927  Seres Group Co., Ltd.  赛力斯</option>
+    <option value="03661" data-gruppe="extended">03661  SG Micro Corp  圣邦股份</option>
+    <option value="01812" data-gruppe="extended">01812  Shandong Chenming Paper Holdings Limited  ST晨鸣</option>
+    <option value="01787" data-gruppe="extended">01787  Shandong Gold Mining Co., Ltd.  山东黄金</option>
+    <option value="00568" data-gruppe="extended">00568  Shandong Molong Petroleum Machinery Company Limited  山东墨龙</option>
+    <option value="01635" data-gruppe="extended">01635  Shanghai Dazhong Public Utilities (Group) Co., Ltd.  大众公用</option>
+    <option value="02727" data-gruppe="extended">02727  Shanghai Electric Group Company Limited  上海电气</option>
+    <option value="02196" data-gruppe="extended">02196  Shanghai Fosun Pharmaceutical (Group) Co., Ltd.  复星医药</option>
+    <option value="01385" data-gruppe="extended">01385  Shanghai Fudan Microelectronics Group Co., Ltd.  复旦微电</option>
+    <option value="01349" data-gruppe="extended">01349  Shanghai Fudan-Zhangjiang Bio-Pharmaceutical Co., Ltd.  复旦张江</option>
+    <option value="06826" data-gruppe="extended">06826  Shanghai Haohai Biological Technology Co., Ltd.  昊海生科</option>
+    <option value="01877" data-gruppe="extended">01877  Shanghai Junshi Biosciences Co., Ltd.  君实生物</option>
+    <option value="09611" data-gruppe="extended">09611  Shanghai Longcheer Technology Co., Ltd.  龙旗科技</option>
+    <option value="02607" data-gruppe="extended">02607  Shanghai Pharmaceuticals Holding Co., Ltd.  上海医药</option>
+    <option value="06806" data-gruppe="extended">06806  Shenwan Hongyuan Group Co., Ltd.  申万宏源</option>
+    <option value="00548" data-gruppe="extended">00548  Shenzhen Expressway Corporation Limited  深高速</option>
+    <option value="03200" data-gruppe="extended">03200  Shenzhen Han's CNC Technology Co., Ltd.  大族数控</option>
+    <option value="09989" data-gruppe="extended">09989  Shenzhen Hepalink Pharmaceutical Group Co., Ltd.  海普瑞</option>
+    <option value="03228" data-gruppe="extended">03228  Shenzhen Kinwong Electronic Co., Ltd.  景旺电子</option>
+    <option value="09976" data-gruppe="extended">09976  Shenzhen Longsys Electronics Co., Ltd.  江波龙</option>
+    <option value="06067" data-gruppe="extended">06067  Shenzhen Senior Technology Material Co., Ltd.  星源材质</option>
+    <option value="02636" data-gruppe="extended">02636  Shenzhen Transsion Holdings Co., Ltd.  传音控股</option>
+    <option value="09981" data-gruppe="extended">09981  Shenzhen Woer Heat-shrinkable Material Co., Ltd.  沃尔核材</option>
+    <option value="02692" data-gruppe="extended">02692  Shenzhen Zhaowei Machinery and Electronic Co., Ltd.  兆威机电</option>
+    <option value="02631" data-gruppe="extended">02631  SICC Co., Ltd.  天岳先进</option>
+    <option value="00107" data-gruppe="extended">00107  Sichuan Expressway Group Company Limited  四川成渝</option>
+    <option value="00598" data-gruppe="extended">00598  Sinotrans Limited  中国外运</option>
+    <option value="03678" data-gruppe="extended">03678  Soho Holly Futures Co., Ltd.  弘业期货</option>
+    <option value="02384" data-gruppe="extended">02384  Suzhou Dongshan Precision Manufacturing Co., Ltd.  东山精密</option>
+    <option value="02676" data-gruppe="extended">02676  Suzhou Novosense Microlectronics Co., Ltd.  纳芯微</option>
+    <option value="01339" data-gruppe="extended">01339  The People's Insurance Company (Group) of China Limited  中国人保</option>
+    <option value="09696" data-gruppe="extended">09696  Tianqi Lithium Corporation  天齐锂业</option>
+    <option value="06727" data-gruppe="extended">06727  Transwarp Technology (Shanghai) Co., Ltd.  星环科技</option>
+    <option value="02476" data-gruppe="extended">02476  Victory Giant Technology (HuiZhou) Co., Ltd.  胜宏科技</option>
+    <option value="02338" data-gruppe="extended">02338  Weichai Power Co., Ltd.  潍柴动力</option>
+    <option value="02359" data-gruppe="extended">02359  WuXi AppTec Co., Ltd.  药明康德</option>
+    <option value="00470" data-gruppe="extended">00470  Wuxi Lead Intelligent Equipment Co., Ltd.  先导智能</option>
+    <option value="02603" data-gruppe="extended">02603  Xiamen Jihong Co., Ltd.  吉宏股份</option>
+    <option value="00811" data-gruppe="extended">00811  Xinhua Winshare Publishing and Media Co., Ltd.  新华文轩</option>
+    <option value="06869" data-gruppe="extended">06869  Yangtze Optical Fibre and Cable Joint Stock Limited Company  长飞光纤</option>
+    <option value="02218" data-gruppe="extended">02218  Yantai North Andre Juice Co., Ltd.  安德利</option>
+    <option value="00564" data-gruppe="extended">00564  ZCZL Industrial Technology Group Company Limited  中创智领</option>
+    <option value="02050" data-gruppe="extended">02050  Zhejiang Sanhua Intelligent Controls Co., Ltd.  三花智控</option>
+    <option value="01057" data-gruppe="extended">01057  Zhejiang Shibao Co., Ltd.  浙江世宝</option>
+    <option value="03308" data-gruppe="extended">03308  Zhongji Innolight Co., Ltd.  中际旭创</option>
+    <option value="03898" data-gruppe="extended">03898  Zhuzhou CRRC Times Electric Co., Ltd.  时代电气</option>
+    <option value="02899" data-gruppe="extended">02899  Zijin Mining Group Co., Ltd.  紫金矿业</option>
+    <option value="01157" data-gruppe="extended">01157  Zoomlion Heavy Industry Science and Technology Co., Ltd.  中联重科</option>
+    <option value="00763" data-gruppe="extended">00763  ZTE Corporation  中兴通讯</option>
+  </optgroup>
+</select>
+
 <div class="chips" id="chips"></div>
 <div id="chart"></div>
 </div>
 <script>
 var CHIP_COLORS = ['#911314', '#C05050', '#D98080'];
 var C_BLACK = '#222222';
-var Y_RANGE = [np.float64(-92.0), np.float64(13.0)];
 
 var selected = [];
 
-// Add Tsingtao Brewery as default
-var _defaultFirm = DISCOUNT_DATA.firms.find(function(f) { return f.h_code === '00168'; });
-if (_defaultFirm) selected.push({firm: _defaultFirm, colorIdx: 0});
-
-function onSearch(q) {
-  q = q.trim().toLowerCase();
-  if (!q) { hideDropdown(); return; }
-  var results = DISCOUNT_DATA.firms.filter(function(f) {
-    return f.name.toLowerCase().includes(q) ||
-           (f.old_name && f.old_name.toLowerCase().includes(q)) ||
-           f.h_code.includes(q) ||
-           f.h_code.replace(/^0+/, '').includes(q);
-  }).slice(0, 12);
-  if (!results.length) { hideDropdown(); return; }
-  var groups = {'Eichler original': [], 'Extended': []};
-  results.forEach(function(f) { (groups[f.gruppe] || groups['Extended']).push(f); });
-  var html = '';
-  ['Eichler original', 'Extended'].forEach(function(g) {
-    if (!groups[g].length) return;
-    html += '<div class="search-group-label">' + g + '</div>';
-    groups[g].forEach(function(f) {
-      var isSelected = selected.some(function(s) { return s.firm.h_code === f.h_code; });
-      html += '<div class="search-item' + (isSelected ? ' selected' : '') + '" ' +
-              'onmousedown="addFirm(' + JSON.stringify(f.h_code) + ')">' +
-              escHtml(f.display_name) +
-              '<span class="code">' + f.h_code + '</span></div>';
-    });
-  });
-  document.getElementById('search-dropdown').innerHTML = html;
-  document.getElementById('search-dropdown').classList.add('show');
-}
-
-function hideDropdown() {
-  document.getElementById('search-dropdown').classList.remove('show');
+function sendH() {
+  var h = document.body.scrollHeight || 500;
+  window.parent.postMessage({iframeHeight: h}, '*');
 }
 
 function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-function addFirm(h_code) {
+function addFirm(hcode) {
+  if (!hcode) return;
   if (selected.length >= 3) return;
-  var firm = DISCOUNT_DATA.firms.find(function(f) { return f.h_code === h_code; });
-  if (!firm) return;
-  if (selected.some(function(s) { return s.firm.h_code === h_code; })) return;
-  var usedIdx = selected.map(function(s) { return s.colorIdx; });
-  var colorIdx = [0, 1, 2].find(function(i) { return !usedIdx.includes(i); });
+  var firm = DISCOUNT_DATA.firms.find(function(f) { return f.h_code === hcode; });
+  if (!firm || selected.some(function(s) { return s.firm.h_code === hcode; })) return;
+  var used = selected.map(function(s) { return s.colorIdx; });
+  var colorIdx = [0,1,2].find(function(i) { return !used.includes(i); });
   selected.push({firm: firm, colorIdx: colorIdx});
-  document.getElementById('search-input').value = '';
-  hideDropdown();
   renderChips();
   renderChart();
+  document.getElementById('firm-select').value = '';
 }
 
-function removeFirm(h_code) {
-  selected = selected.filter(function(s) { return s.firm.h_code !== h_code; });
+function removeFirm(hcode) {
+  selected = selected.filter(function(s) { return s.firm.h_code !== hcode; });
   renderChips();
   renderChart();
 }
@@ -133,29 +299,44 @@ function renderChips() {
   selected.forEach(function(s) {
     html += '<span class="chip" style="background:' + CHIP_COLORS[s.colorIdx] + '">' +
             escHtml(s.firm.display_name) +
-            '<button class="chip-remove" onclick="removeFirm(' +
-            JSON.stringify(s.firm.h_code) + ')">&#x2715;</button></span>';
+            '<button class="chip-remove" data-hcode="' + s.firm.h_code + '">&#x2715;</button></span>';
   });
-  document.getElementById('chips').innerHTML = html;
+  var el = document.getElementById('chips');
+  el.innerHTML = html;
+  el.querySelectorAll('.chip-remove').forEach(function(btn) {
+    btn.addEventListener('click', function() { removeFirm(this.dataset.hcode); });
+  });
 }
 
 function renderChart() {
   var traces = [];
-  var groupsShown = {};
-  selected.forEach(function(s) {
-    groupsShown[s.firm.gruppe] = true;
-  });
-  Object.keys(groupsShown).forEach(function(g) {
-    var avg = DISCOUNT_DATA.averages[g === 'Eichler original' ? 'eichler' : 'extended'];
+  var hasEichler  = selected.some(function(s) { return s.firm.gruppe === 'Eichler original'; });
+  var hasExtended = selected.some(function(s) { return s.firm.gruppe === 'Extended'; });
+
+  if (hasEichler) {
+    var avg = DISCOUNT_DATA.averages.eichler;
     traces.push({
       x: avg.dates, y: avg.values.map(function(v) { return v * 100; }),
-      mode: 'lines', name: g + ' average',
+      mode: 'lines', name: 'Eichler average',
       line: {color: C_BLACK, width: 2},
       connectgaps: false,
       customdata: avg.counts,
-      hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>' + g + ' avg</extra>'
+      hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>Eichler avg</extra>'
     });
-  });
+  }
+  if (hasExtended) {
+    var avgE = DISCOUNT_DATA.averages.extended;
+    var dashStyle = (hasEichler && hasExtended) ? 'dash' : 'solid';
+    traces.push({
+      x: avgE.dates, y: avgE.values.map(function(v) { return v * 100; }),
+      mode: 'lines', name: 'Extended average',
+      line: {color: C_BLACK, width: 2, dash: dashStyle},
+      connectgaps: false,
+      customdata: avgE.counts,
+      hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>Extended avg</extra>'
+    });
+  }
+
   selected.forEach(function(s) {
     traces.push({
       x: s.firm.dates, y: s.firm.values.map(function(v) { return v * 100; }),
@@ -165,33 +346,37 @@ function renderChart() {
       hovertemplate: '%{x}: %{y:.1f}%<extra>' + escHtml(s.firm.display_name) + '</extra>'
     });
   });
+
   var layout = {
     height: 520,
     margin: {t: 20, b: 40, l: 50, r: 20},
     hovermode: 'x unified',
     paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-    yaxis: {title: 'Discount (%)', range: Y_RANGE, tickformat: '.0f'},
+    yaxis: {title: 'Discount (%)', autorange: true, tickformat: '.0f'},
     legend: {orientation: 'h', y: -0.15},
   };
-  Plotly.react('chart', traces, layout, {responsive: true});
-  window.parent.postMessage({iframeHeight: document.documentElement.scrollHeight}, '*');
+
+  if (document.getElementById('chart').data) {
+    Plotly.react('chart', traces, layout, {responsive: true});
+  } else {
+    Plotly.newPlot('chart', traces, layout, {responsive: true});
+  }
+  setTimeout(sendH, 80);
 }
 
-renderChips();
-renderChart();
+// Wire up select
+document.getElementById('firm-select').addEventListener('change', function() {
+  addFirm(this.value);
+});
+
+// Default: Tsingtao Brewery
+addFirm('00168');
 </script>
 <script>
 window.addEventListener('load', function() {
-  function sendH() {
-    window.parent.postMessage(
-      {iframeHeight: document.documentElement.scrollHeight}, '*'
-    );
-  }
-  sendH();
+  setTimeout(sendH, 150);
   var el = document.getElementById('chart');
-  if (el && el.on) {
-    el.on('plotly_afterplot', sendH);
-  }
+  if (el && el.on) { el.on('plotly_afterplot', function() { setTimeout(sendH, 60); }); }
 });
 </script>
 </body>
