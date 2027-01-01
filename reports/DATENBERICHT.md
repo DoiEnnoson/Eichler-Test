@@ -23,7 +23,7 @@ Kurstag zählt nur wenn Volume > 0 auf beiden Seiten. Yahoo-Pausentage (alter Ku
 | Nanjing Panda Electronic | 2000-01-04 | 2026-12-30 | 1313.0 | 354.0 | 302.0 | 186.0 | 97.0 | 75.0 | 1.0 |
 | Shandong Xinhua Pharmaceutical | 2000-01-04 | 2026-12-30 | 1342.0 | 250.0 | 275.0 | 78.0 | 67.0 | 40.0 | 2.0 |
 | Sinopec Shanghai Petrochemicals | 2000-01-04 | 2026-12-30 | 1348.0 | 107.0 | 244.0 | 10.0 | 54.0 | 54.0 | 3.0 |
-| Sinopec Yizheng Chemical Fibre | 2000-01-04 | 2026-12-30 | 1329.0 | 188.0 | 366.0 | 111.0 | 111.0 | 50.0 | 2.0 |
+| Sinopec Yizheng Chemical Fibre | 2000-01-04 | 2026-12-30 | 1328.0 | 188.0 | 366.0 | 111.0 | 111.0 | 50.0 | 2.0 |
 | Tianjin Capital Environmental | 2000-01-04 | 2026-12-30 | 1358.0 | 135.0 | 214.0 | 11.0 | 43.0 | 47.0 | 1.0 |
 | Tsingtao Brewery | 2000-01-04 | 2026-12-30 | 1353.0 | 114.0 | 229.0 | 7.0 | 83.0 | 25.0 | 1.0 |
 | Yanzhou Coal Mining | 2000-01-04 | 2026-12-30 | 1358.0 | 114.0 | 200.0 | 7.0 | 38.0 | 49.0 | 6.0 |
@@ -54,18 +54,18 @@ Diese Splits verschieben die Höhe des Abschlags. Für die Grafik: Kurse der bet
 
 Vollständige Liste: `reports/sprünge_alle_paare.csv`
 
-| Paar | Vorwoche | Aktuelle Woche | D vorher | D nachher | Änderung % | Vermutliche Ursache |
-|---|---|---|---|---|---|---|
-| Luoyang Glass | 2007-09-20 | 2008-06-17 | -0.8976 | -0.7811 | 113.6 | prüfen |
-| Sinopec Yizheng Chemical Fibre | 2013-06-26 | 2013-08-21 | -0.7919 | -0.6412 | 72.4 | prüfen |
-| Nanjing Panda Electronic | 2000-05-10 | 2000-05-17 | -0.7143 | -0.5237 | 66.7 | Vorfloat-Periode, starke Yuan-Bindung |
-| Luoyang Glass | 2006-10-25 | 2007-09-20 | -0.7148 | -0.8976 | -64.1 | prüfen |
-| Nanjing Panda Electronic | 2007-05-09 | 2007-05-16 | -0.7666 | -0.6283 | 59.2 | prüfen |
-| Guangzhou Shipyard International | 2008-10-29 | 2008-11-05 | -0.7087 | -0.5380 | 58.6 | Finanzkrise |
-| Guangzhou Shipyard International | 2001-04-11 | 2001-04-18 | -0.8780 | -0.8091 | 56.4 | Vorfloat-Periode, starke Yuan-Bindung |
-| Hisense Kelon | 2005-06-15 | 2009-01-21 | -0.6025 | -0.8264 | -56.3 | Vorfloat-Periode, starke Yuan-Bindung |
-| China Eastern Airlines | 2008-10-29 | 2008-11-05 | -0.7927 | -0.6796 | 54.6 | Finanzkrise |
-| Luoyang Glass | 2015-04-01 | 2015-04-08 | -0.6936 | -0.5361 | 51.4 | Abwertungsschock Aug. 2015 |
+| Paar | Vorwoche | Aktuelle Woche | D vorher | D nachher | Änderung % |
+|---|---|---|---|---|---|
+| Luoyang Glass | 2007-09-20 | 2008-06-17 | -0.8976 | -0.7811 | 113.6 |
+| Nanjing Panda Electronic | 2000-05-10 | 2000-05-17 | -0.7143 | -0.5237 | 66.7 |
+| Luoyang Glass | 2006-10-25 | 2007-09-20 | -0.7148 | -0.8976 | -64.1 |
+| Sinopec Yizheng Chemical Fibre | 2013-06-26 | 2013-08-28 | -0.7919 | -0.6649 | 61.0 |
+| Nanjing Panda Electronic | 2007-05-09 | 2007-05-16 | -0.7666 | -0.6283 | 59.2 |
+| Guangzhou Shipyard International | 2008-10-29 | 2008-11-05 | -0.7087 | -0.5380 | 58.6 |
+| Guangzhou Shipyard International | 2001-04-11 | 2001-04-18 | -0.8780 | -0.8091 | 56.4 |
+| Hisense Kelon | 2005-06-15 | 2009-01-21 | -0.6025 | -0.8264 | -56.3 |
+| China Eastern Airlines | 2008-10-29 | 2008-11-05 | -0.7927 | -0.6796 | 54.6 |
+| Luoyang Glass | 2015-04-01 | 2015-04-08 | -0.6936 | -0.5361 | 51.4 |
 
 ## Abschlag aller Paare seit 2000
 
