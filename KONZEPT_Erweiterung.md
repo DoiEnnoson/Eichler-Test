@@ -1,6 +1,6 @@
 # Konzept: Erweiterung auf alle A/H-Paare
 
-Stand: 31. Dezember 2026, freigegeben, V4
+Stand: 1. Januar 2027, freigegeben, V5
 
 ## 1. Ziel
 
@@ -18,7 +18,7 @@ Damit endet das Post-Mortem. Branchen, Ausrichtung und Baskets werden hier nur v
 - **Eichler Original:** die 17 Paare des Nachbaus.
 - **Erweitert:** alle anderen Paare, ohne die 17. So werden zwei getrennte Gruppen verglichen. Diese Gruppe entscheidet den Test.
 
-Wind zählte Ende Dezember 2026 insgesamt 205 Paare. Für das Signal seit 2022 sind höchstens etwa 150 brauchbar, weil die übrigen zu jung sind. Wie viele wirklich Kurse liefern, zeigt Schritt 2.
+Die Liste umfasst 212 aktive und 4 beendete Paare. 207 davon haben Wochenwerte. Im Januar 2022 sind 109 Paare der Gruppe Erweitert mindestens ein Jahr alt, mit der Anlaufregel aus Abschnitt 5 etwas weniger. Beendete Paare fehlen, weil Yahoo für sie keine Kurse liefert.
 
 ## 3. Liste der Paare
 
@@ -91,6 +91,18 @@ Die Änderung wird je Paar berechnet und erst dann gemittelt. Sonst springt der 
 
 Unverändert gelten die Regeln des Nachbaus: nur Tage mit echten Kursen auf beiden Seiten, nichts auffüllen, Mittwoch als Stichtag oder der letzte gültige Tag der Woche, Splits wie bisher behandelt.
 
+**Zusätzliche Regeln, festgelegt am 1. Januar 2027, vor dem Test:**
+
+- **Anlaufregel:** Die ersten zwölf Wochen (84 Tage) nach dem gemeinsamen Startdatum zählen nicht, weder als heutiger Wert noch als Vergleichswert. Grund: Nach einem Börsenstart in China steigt die A-Aktie oft tagelang bis ans Limit. Der Abschlag ändert sich dann stark, ohne dass es mit dem Yuan zu tun hat. Beispiel: Holly Futures im August 2022. Die Regel gilt für beide Gruppen gleich.
+- **Vergleichswert:** Genommen wird der Abschlag genau 52 Wochen vorher. Fehlt er, gilt der letzte Wert aus den vier Wochen davor. Fehlt auch dieser, zählt die Firma in dieser Woche nicht.
+- **Änderung:** Abschlag heute minus Abschlag vor einem Jahr, in Prozentpunkten.
+- **Mindestzahl:** Eine Woche zählt nur, wenn mindestens zehn Firmen der Gruppe einen Wert haben.
+- **Yuan:** Kurs USDCNY von FRED am Mittwoch der Woche und 364 Tage später. Fehlt ein Tag, gilt der letzte Kurs davor, höchstens fünf Tage alt.
+- **Richtungstreffer:** Der durchschnittliche Abschlag wird weniger negativ und der Yuan wird danach stärker, oder beides geht in die andere Richtung.
+- **Keine Korrekturen von Hand:** Auffällige Kurssprünge bleiben in den Daten. Seit Mitte 2014 wurde kein einseitiger Split gefunden.
+
+Die Datenprüfung war zu diesem Zeitpunkt abgeschlossen. Die Abschläge der Gruppe Erweitert waren dabei sichtbar, wurden aber nicht mit dem Yuan verglichen. Für die Gruppe Eichler Original war das Ergebnis schon bekannt.
+
 **Zeiträume, getrennt ausgewiesen:**
 
 | Zeitraum | Eichler Original, bisher |
@@ -142,10 +154,17 @@ Alle ausprobierten Baskets werden notiert, auch die schlechten. Nur so ist erken
 
 ## 8. Ablauf
 
-| Schritt | Ergebnis | Danach |
+| Schritt | Ergebnis | Danach | Status |
+|---|---|---|---|
+| 1. Liste aller Paare mit Branche, Ausrichtung und Startdatum | CSV-Datei | Anhalten, Prüfung | erledigt |
+| 2. Kurse laden und prüfen | Bericht: welche Paare brauchbar sind, welche fehlen | Anhalten, Prüfung | erledigt |
+| 3. Test einmal rechnen | Ergebnis der Gruppen je Zeitraum | Anhalten, Prüfung | |
+| 4. Schaltfläche und Auswahlfelder | Website | Anhalten, Hado beschriftet | |
+| 5. Eichler-Test abschließen | fertiges Repo | neues Repo beginnt | |
+
+## 9. Änderungen
+
+| Version | Datum | Änderung |
 |---|---|---|
-| 1. Liste aller Paare mit Branche, Ausrichtung und Startdatum | CSV-Datei | Anhalten, Prüfung |
-| 2. Kurse laden und prüfen | Bericht: welche Paare brauchbar sind, welche fehlen | Anhalten, Prüfung |
-| 3. Test einmal rechnen | Ergebnis der Gruppen je Zeitraum | Anhalten, Prüfung |
-| 4. Schaltfläche und Auswahlfelder | Website | Anhalten, Hado beschriftet |
-| 5. Eichler-Test abschließen | fertiges Repo | neues Repo beginnt |
+| V4 | 31.12.2026 | Freigabe, Maßstab von 70 Prozent festgelegt |
+| V5 | 01.01.2027 | Anlaufregel von zwölf Wochen, genaue Rechenregeln für den Test, Zahlen zum Datenbestand |
