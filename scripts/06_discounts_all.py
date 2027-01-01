@@ -185,6 +185,13 @@ def main():
 
     pairs = pd.read_csv("config/pairs_all.csv", dtype=str)
 
+    # Startdatum-Mapping für "relevant"-Klassifizierung in add_fund()
+    startdatum_map = {}
+    for _, _r in pairs.iterrows():
+        _h = _r["H-Nummer"]
+        _sd = str(_r.get("Startdatum", "")).strip()
+        startdatum_map[_h] = pd.Timestamp(_sd) if _sd and _sd != "nan" else None
+
     if args.pilot:
         pairs = pairs[pairs["H-Nummer"].isin(PILOT_H)].copy()
         print(f"PILOT-Modus: {len(pairs)} Paare\n")
@@ -222,14 +229,24 @@ def main():
     auffaellig_rows = []    # für auffaelligkeiten_alle.csv
 
     def add_fund(pruefung, h_num, name, seite, datum, wert, bemerkung=""):
+        sd = startdatum_map.get(h_num)
+        datum_str = str(datum)
+        if sd is None or datum_str in ("", "-"):
+            relevant = "ja"
+        else:
+            try:
+                relevant = "nein" if pd.Timestamp(datum_str) < sd else "ja"
+            except Exception:
+                relevant = "ja"
         auffaellig_rows.append({
             "Pruefung":  pruefung,
             "H-Nummer":  h_num,
             "Name":      name,
             "Seite":     seite,
-            "Datum":     str(datum),
+            "Datum":     datum_str,
             "Wert":      str(wert),
             "Bemerkung": bemerkung,
+            "relevant":  relevant,
         })
 
     # ── Schleife über alle Paare ──────────────────────────────────────────────
@@ -478,6 +495,9 @@ def main():
 
     # ── auffaelligkeiten_alle.csv ─────────────────────────────────────────────
     auf_df = pd.DataFrame(auffaellig_rows)
+    if not auf_df.empty:
+        auf_df = auf_df[["Pruefung", "H-Nummer", "Name", "Seite",
+                          "Datum", "Wert", "Bemerkung", "relevant"]]
     auf_df.to_csv(REPORTS / "auffaelligkeiten_alle.csv", index=False)
 
     # ── anzahl_paare_je_woche.csv (Abschnitt 8) ───────────────────────────────
@@ -486,7 +506,7 @@ def main():
 
     # ── DATENBERICHT_ALLE.md ──────────────────────────────────────────────────
     _write_report(status_df, auf_df, disc_df if all_discounts else pd.DataFrame(),
-                  cny_raw, hkd_raw, args.pilot)
+                  cny_raw, hkd_raw, args.pilot, pairs)
 
 
 def _count_brauchbare(disc_df: pd.DataFrame, pairs: pd.DataFrame,
@@ -546,24 +566,57 @@ def _count_brauchbare(disc_df: pd.DataFrame, pairs: pd.DataFrame,
 
 def _write_report(status_df: pd.DataFrame, auf_df: pd.DataFrame,
                   disc_df: pd.DataFrame, cny_raw: pd.Series,
-                  hkd_raw: pd.Series, pilot: bool):
-    n_total   = len(status_df)
-    n_geladen = int(status_df["Status_H"].str.startswith("geladen").sum())
-    n_leer    = int((status_df["Status_H"] == "leer").sum())
-    n_nicht   = int((status_df["Status_H"] == "nicht erreichbar").sum())
+                  hkd_raw: pd.Series, pilot: bool, pairs: pd.DataFrame):
+    n_total      = len(status_df)
+    n_mit_wochen = int((pd.to_numeric(status_df["Wochen"], errors="coerce")
+                        .fillna(0).astype(int) > 0).sum()) if not status_df.empty else 0
 
-    pruef_counts = {}
+    pruef_counts   = {}
+    pruef_relevant = {}
+    pruef_vor      = {}
     if not auf_df.empty:
         pruef_counts = auf_df.groupby("Pruefung").size().to_dict()
+        if "relevant" in auf_df.columns:
+            pruef_relevant = (auf_df[auf_df["relevant"] == "ja"]
+                              .groupby("Pruefung").size().to_dict())
+            pruef_vor      = (auf_df[auf_df["relevant"] == "nein"]
+                              .groupby("Pruefung").size().to_dict())
 
     lines = []
     modus = "PILOT (6 Paare)" if pilot else "Vollständig"
     lines.append(f"# Datenbericht alle Paare — Eichler-Test ({modus})\n\n")
     lines.append(f"Stand: 2027-01-01 | "
-                 f"{n_geladen} von {n_total} Paaren geladen\n\n")
+                 f"{n_mit_wochen} von {n_total} Paaren haben Wochenwerte\n\n")
     lines.append(f"Wechselkurse bis: CNY {cny_raw.index.max().date()}, "
                  f"HKD {hkd_raw.index.max().date()}\n\n")
     lines.append("---\n\n")
+
+    # Paare ohne Wochenwerte
+    if not status_df.empty:
+        zero_df = status_df[
+            pd.to_numeric(status_df["Wochen"], errors="coerce").fillna(0).astype(int) == 0
+        ]
+        if not zero_df.empty:
+            pairs_idx = pairs.set_index("H-Nummer") if not pairs.empty else pd.DataFrame()
+            n_zero = len(zero_df)
+            lines.append(f"## {n_zero} Paare ohne Wochenwerte\n\n")
+            lines.append("| H-Nummer | Name | Grund |\n")
+            lines.append("|---|---|---|\n")
+            for _, r in zero_df.iterrows():
+                h_num_r  = r["H-Nummer"]
+                enddatum = ""
+                if not pairs_idx.empty and h_num_r in pairs_idx.index:
+                    ed_val = pairs_idx.at[h_num_r, "Enddatum"]
+                    enddatum = "" if pd.isna(ed_val) else str(ed_val).strip()
+                if enddatum:
+                    grund = f"beendet — Enddatum {enddatum}; A oder H nicht erreichbar"
+                elif str(r.get("Status_H", "")) == "nicht erreichbar":
+                    grund = "H nicht erreichbar — neu notiert, noch nicht im Yahoo-Feed"
+                else:
+                    letzter = str(r.get("Letzter_Kurs_H", "")).strip()
+                    grund = f"unvollständig — Yahoo liefert H nur mit Datum {letzter}"
+                lines.append(f"| {h_num_r} | {r['Name']} | {grund} |\n")
+            lines.append("\n---\n\n")
 
     # Statustabelle
     lines.append("## Status je Paar\n\n")
@@ -580,8 +633,8 @@ def _write_report(status_df: pd.DataFrame, auf_df: pd.DataFrame,
 
     # Prüfungs-Zusammenfassung
     lines.append("## Prüfungen a–h — Anzahl Funde\n\n")
-    lines.append("| Prüfung | Beschreibung | Funde |\n")
-    lines.append("|---|---|---|\n")
+    lines.append("| Prüfung | Beschreibung | Funde gesamt | davon relevant | vor Startdatum |\n")
+    lines.append("|---|---|---|---|---|\n")
     desc = {
         "a": "Abgleich Eichler-Referenz (Toleranz 0,001)",
         "b": "Erster Kurs mehr als 10 Tage nach Erstnotiz",
@@ -593,8 +646,10 @@ def _write_report(status_df: pd.DataFrame, auf_df: pd.DataFrame,
         "h": "Handelspause > 60 Kalendertage",
     }
     for p, d in desc.items():
-        n = pruef_counts.get(p, 0)
-        lines.append(f"| {p} | {d} | {n} |\n")
+        n    = pruef_counts.get(p, 0)
+        nrel = pruef_relevant.get(p, 0)
+        nvor = pruef_vor.get(p, 0)
+        lines.append(f"| {p} | {d} | {n} | {nrel} | {nvor} |\n")
     lines.append("\n")
 
     # Brauchbare Paare — Stichproben-Zeilen
@@ -620,8 +675,7 @@ def _write_report(status_df: pd.DataFrame, auf_df: pd.DataFrame,
 
     # Ungeklärte Funde
     if not auf_df.empty:
-        ungeklaert = auf_df[auf_df["Bemerkung"].str.contains("ungeklärt",
-                                                              na=False)]
+        ungeklaert = auf_df[auf_df["Bemerkung"].str.contains("ungeklärt", na=False)]
         if not ungeklaert.empty:
             lines.append("## Ungeklärte Funde\n\n")
             lines.append("| Prüfung | H-Nummer | Name | Datum | Wert |\n")
