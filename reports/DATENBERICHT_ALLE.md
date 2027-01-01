@@ -1,8 +1,24 @@
 # Datenbericht alle Paare — Eichler-Test (Vollständig)
 
-Stand: 2027-01-01 | 214 von 216 Paaren geladen
+Stand: 2027-01-01 | 207 von 216 Paaren haben Wochenwerte
 
 Wechselkurse bis: CNY 2026-12-24, HKD 2026-12-24
+
+---
+
+## Neun Paare ohne Wochenwerte
+
+| H-Nummer | Name | Grund |
+|---|---|---|
+| 00501 | OmniVision Integrated Circuits Group, Inc. | unvollständig — Yahoo liefert H nur mit Datum 31.12.2026 |
+| 00638 | Fibocom Wireless Inc. | unvollständig — Yahoo liefert H nur mit Datum 31.12.2026 |
+| 00668 | Anker Innovations Technology Co., Ltd. | unvollständig — Yahoo liefert H nur mit Datum 31.12.2026 |
+| 00699 | Ningbo Joyson Electronic Corp. | unvollständig — Yahoo liefert H nur mit Datum 31.12.2026 |
+| 00042 | Northeast Electric Development | beendet — H-Aktie delisted 2022-05-23; A-Seite nicht erreichbar |
+| 06837 | Haitong Securities Co., Ltd. | beendet — H-Aktie delisted 2025-03-04 (Fusion mit Guotai Junan); beide Seiten nicht erreichbar |
+| 06199 | China CNR Corporation Limited | beendet — H-Aktie delisted 2015-05-20 (Fusion zu CRRC); A-Seite nicht erreichbar |
+| 00368 | Jilin Chemical Industrial Company Limited | beendet — H-Aktie delisted 2006-01-23 (PetroChina-Privatisierung); A-Seite nicht erreichbar |
+| 06700 | Shenzhen Forms Syntron Information Co., Ltd. | H nicht erreichbar — H-Aktie ab 2026-09-22 handelbar, noch nicht im Yahoo-Feed |
 
 ---
 
@@ -229,16 +245,16 @@ Wechselkurse bis: CNY 2026-12-24, HKD 2026-12-24
 
 ## Prüfungen a–h — Anzahl Funde
 
-| Prüfung | Beschreibung | Funde |
-|---|---|---|
-| a | Abgleich Eichler-Referenz (Toleranz 0,001) | 0 |
-| b | Erster Kurs mehr als 10 Tage nach Erstnotiz | 14 |
-| c | Unmögliche Tagesschwankung A-Aktie (Limit überschritten) | 173 |
-| d | Tagessprung H-Aktie > 30 % | 184 |
-| e | Asymmetrischer Split (nur eine Seite) | 321 |
-| f | Wochensprung (1+D) > 25 % | 374 |
-| g | Median-Abschlag außerhalb –90 % / +50 % | 0 |
-| h | Handelspause > 60 Kalendertage | 108 |
+| Prüfung | Beschreibung | Funde gesamt | davon relevant | vor Startdatum |
+|---|---|---|---|---|
+| a | Abgleich Eichler-Referenz (Toleranz 0,001) | 0 | 0 | 0 |
+| b | Erster Kurs mehr als 10 Tage nach Erstnotiz | 14 | 9 | 5 |
+| c | Unmögliche Tagesschwankung A-Aktie (Limit überschritten) | 173 | 115 | 58 |
+| d | Tagessprung H-Aktie > 30 % | 184 | 149 | 35 |
+| e | Asymmetrischer Split (nur eine Seite) | 321 | 11 | 310 |
+| f | Wochensprung (1+D) > 25 % | 374 | 374 | 0 |
+| g | Median-Abschlag außerhalb –90 % / +50 % | 0 | 0 | 0 |
+| h | Handelspause > 60 Kalendertage | 108 | 66 | 42 |
 
 ## Brauchbare Paare (Stichproben)
 

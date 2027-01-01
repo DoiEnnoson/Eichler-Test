@@ -361,7 +361,7 @@ def main():
                     gap = (date_curr - date_prev).days
                     bem = f"Limit ±{limit:.0%}"
                     if gap > 1:
-                        bem += f"; Handelspause {gap} Tage davor"
+                        bem += f"; Lücke in den Yahoo-Daten oder Handelspause {gap} Tage davor"
                     add_fund("c", h_num, name, "A", date_curr.date(),
                              f"{chg:+.1%}", bem)
 

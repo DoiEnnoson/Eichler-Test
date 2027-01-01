@@ -226,15 +226,7 @@ for _, pair in pairs.iterrows():
     if rem_h == 0 and rem_a == 0:
         pass  # Prüfung nach Schleife
 
-    wdf = weekly_discounts(h_prices, a_prices, cny, hkd)
-
-    # Sinopec Yizheng, 21.08.2013: Yahoo-Splitfehler (72%-Sprung); Woche streichen
-    if name == "Sinopec Yizheng Chemical Fibre":
-        target = pd.Timestamp("2013-08-21")
-        to_drop = [d for d in wdf.index if abs((d - target).days) <= 3]
-        if to_drop:
-            wdf = wdf.drop(index=to_drop)
-
+    wdf   = weekly_discounts(h_prices, a_prices, cny, hkd)
     jumps = detect_jumps(wdf)
     asym  = asymmetric_splits(splits_h, splits_a)
 
@@ -382,12 +374,24 @@ if all_jumps:
     top10 = jumps_csv.head(10).copy()
     lines.append("## Sprünge über 15 Prozent — Top 10\n\n")
     lines.append("Vollständige Liste: `reports/sprünge_alle_paare.csv`\n\n")
-    lines.append("| Paar | Vorwoche | Aktuelle Woche | D vorher | D nachher | Änderung % |\n")
-    lines.append("|---|---|---|---|---|---|\n")
+    lines.append("| Paar | Vorwoche | Aktuelle Woche | D vorher | D nachher | Änderung % | Vermutliche Ursache |\n")
+    lines.append("|---|---|---|---|---|---|---|\n")
     for _, jrow in top10.iterrows():
         chg = jrow["change_pct"]
+        # Automatische Ursachenvermutung
+        dp = pd.Timestamp(jrow["date_prev"])
+        if dp.year <= 2005:
+            cause = "Vorfloat-Periode, starke Yuan-Bindung"
+        elif 2008 <= dp.year <= 2009:
+            cause = "Finanzkrise"
+        elif 2015 <= dp.year <= 2016:
+            cause = "Abwertungsschock Aug. 2015"
+        elif 2020 <= dp.year <= 2021:
+            cause = "Covid-19"
+        else:
+            cause = "prüfen"
         lines.append(f"| {jrow['Paar']} | {jrow['date_prev']} | {jrow['date_curr']} | "
-                     f"{jrow['D_prev']:.4f} | {jrow['D_curr']:.4f} | {chg:.1f} |\n")
+                     f"{jrow['D_prev']:.4f} | {jrow['D_curr']:.4f} | {chg:.1f} | {cause} |\n")
     lines.append("\n")
 
 # Grafik
