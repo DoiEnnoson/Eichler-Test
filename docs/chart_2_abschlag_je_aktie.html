@@ -41,9 +41,23 @@ h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
 <body>
 <div class="chart-wrap">
 <h2>Discount by Share</h2>
-<p class="subtitle">Each line shows how strongly the discount of an individual share fluctuated over time.</p>
+<p class="subtitle">Each line shows how the discount of a company, a sector or a group fluctuated over time.</p>
 <select id="firm-select" class="firm-select">
-  <option value="">Choose a company</option>
+  <option value="">Choose a company, sector or group</option>
+  <optgroup label="Sectors">
+    <option value="s:Financials">Financials</option>
+    <option value="s:Energy &amp; materials">Energy &amp; materials</option>
+    <option value="s:Industrials, construction &amp; real estate">Industrials, construction &amp; real estate</option>
+    <option value="s:Transport &amp; utilities">Transport &amp; utilities</option>
+    <option value="s:Consumer &amp; autos">Consumer &amp; autos</option>
+    <option value="s:Health care">Health care</option>
+    <option value="s:Technology &amp; telecom">Technology &amp; telecom</option>
+  </optgroup>
+  <optgroup label="Market orientation">
+    <option value="o:Export-oriented (30%+ of revenue abroad)">Export-oriented (30%+ of revenue abroad)</option>
+    <option value="o:Mixed (10-30%)">Mixed (10-30%)</option>
+    <option value="o:Domestic (under 10%)">Domestic (under 10%)</option>
+  </optgroup>
   <optgroup label="Eichler original">
     <option value="00347" data-gruppe="eichler">00347  Angang Steel Company Limited  鞍钢股份</option>
     <option value="00187" data-gruppe="eichler">00187  Beijing Jingcheng Machinery Electric Company Limited (Beiren Printing Machines)  京城股份</option>
@@ -261,8 +275,9 @@ h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
 <div id="chart"></div>
 </div>
 <script>
-var CHIP_COLORS = ['#911314', '#42645F', '#4DB397'];
+var CHIP_COLORS = ['#42645F', '#4DB397', '#888888'];
 var C_BLACK = '#222222';
+var C_RED   = '#911314';
 
 var selected = [];
 
@@ -275,21 +290,39 @@ function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-function addFirm(hcode) {
-  if (!hcode) return;
-  if (selected.length >= 3) return;
-  var firm = DISCOUNT_DATA.firms.find(function(f) { return f.h_code === hcode; });
-  if (!firm || selected.some(function(s) { return s.firm.h_code === hcode; })) return;
+function getEntryKey(s) {
+  if (s.type === 'firm') return s.firm.h_code;
+  return (s.type === 'sector' ? 's:' : 'o:') + s.id;
+}
+
+function getDisplayName(s) {
+  return s.type === 'firm' ? s.firm.display_name : s.id;
+}
+
+function addEntry(value) {
+  if (!value || selected.length >= 3) return;
   var used = selected.map(function(s) { return s.colorIdx; });
   var colorIdx = [0,1,2].find(function(i) { return !used.includes(i); });
-  selected.push({firm: firm, colorIdx: colorIdx});
+  if (value.startsWith('s:')) {
+    var id = value.slice(2);
+    if (selected.some(function(s) { return s.type === 'sector' && s.id === id; })) return;
+    selected.push({type: 'sector', id: id, colorIdx: colorIdx});
+  } else if (value.startsWith('o:')) {
+    var id = value.slice(2);
+    if (selected.some(function(s) { return s.type === 'orient' && s.id === id; })) return;
+    selected.push({type: 'orient', id: id, colorIdx: colorIdx});
+  } else {
+    var firm = DISCOUNT_DATA.firms.find(function(f) { return f.h_code === value; });
+    if (!firm || selected.some(function(s) { return s.type === 'firm' && s.firm.h_code === value; })) return;
+    selected.push({type: 'firm', firm: firm, colorIdx: colorIdx});
+  }
   renderChips();
   renderChart();
   document.getElementById('firm-select').value = '';
 }
 
-function removeFirm(hcode) {
-  selected = selected.filter(function(s) { return s.firm.h_code !== hcode; });
+function removeEntry(key) {
+  selected = selected.filter(function(s) { return getEntryKey(s) !== key; });
   renderChips();
   renderChart();
 }
@@ -297,25 +330,27 @@ function removeFirm(hcode) {
 function renderChips() {
   var html = '';
   selected.forEach(function(s) {
+    var key  = getEntryKey(s);
+    var name = getDisplayName(s);
     html += '<span class="chip" style="background:' + CHIP_COLORS[s.colorIdx] + '">' +
-            escHtml(s.firm.display_name) +
-            '<button class="chip-remove" data-hcode="' + s.firm.h_code + '">&#x2715;</button></span>';
+            escHtml(name) +
+            '<button class="chip-remove" data-key="' + escHtml(key) + '">&#x2715;</button></span>';
   });
   var el = document.getElementById('chips');
   el.innerHTML = html;
   el.querySelectorAll('.chip-remove').forEach(function(btn) {
-    btn.addEventListener('click', function() { removeFirm(this.dataset.hcode); });
+    btn.addEventListener('click', function() { removeEntry(this.dataset.key); });
   });
 }
 
 function renderChart() {
   var traces = [];
-  var hasEichler  = selected.some(function(s) { return s.firm.gruppe === 'Eichler original'; });
-  var hasExtended = selected.some(function(s) { return s.firm.gruppe === 'Extended'; });
-  var noFirms = selected.length === 0;
-  var showBothAvg = noFirms || (hasEichler && hasExtended);
+  var hasFirmEichler  = selected.some(function(s) { return s.type === 'firm' && s.firm.gruppe === 'Eichler original'; });
+  var hasFirmExtended = selected.some(function(s) { return s.type === 'firm' && s.firm.gruppe === 'Extended'; });
+  var hasAggregate    = selected.some(function(s) { return s.type === 'sector' || s.type === 'orient'; });
+  var noEntries = selected.length === 0;
 
-  if (noFirms || hasEichler) {
+  if (noEntries || hasFirmEichler || hasAggregate) {
     var avg = DISCOUNT_DATA.averages.eichler;
     traces.push({
       x: avg.dates, y: avg.values.map(function(v) { return v * 100; }),
@@ -326,12 +361,12 @@ function renderChart() {
       hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>Eichler avg</extra>'
     });
   }
-  if (noFirms || hasExtended) {
+  if (noEntries || hasFirmExtended || hasAggregate) {
     var avgE = DISCOUNT_DATA.averages.extended;
     traces.push({
       x: avgE.dates, y: avgE.values.map(function(v) { return v * 100; }),
       mode: 'lines', name: 'Extended average',
-      line: {color: C_BLACK, width: 2, dash: showBothAvg ? 'dash' : 'solid'},
+      line: {color: C_RED, width: 2, dash: 'solid'},
       connectgaps: false,
       customdata: avgE.counts,
       hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>Extended avg</extra>'
@@ -339,13 +374,28 @@ function renderChart() {
   }
 
   selected.forEach(function(s) {
-    traces.push({
-      x: s.firm.dates, y: s.firm.values.map(function(v) { return v * 100; }),
-      mode: 'lines', name: s.firm.display_name,
-      line: {color: CHIP_COLORS[s.colorIdx], width: 1.5},
-      connectgaps: false,
-      hovertemplate: '%{x}: %{y:.1f}%<extra>' + escHtml(s.firm.display_name) + '</extra>'
-    });
+    var color = CHIP_COLORS[s.colorIdx];
+    if (s.type === 'firm') {
+      traces.push({
+        x: s.firm.dates, y: s.firm.values.map(function(v) { return v * 100; }),
+        mode: 'lines', name: s.firm.display_name,
+        line: {color: color, width: 1.5},
+        connectgaps: false,
+        hovertemplate: '%{x}: %{y:.1f}%<extra>' + escHtml(s.firm.display_name) + '</extra>'
+      });
+    } else {
+      var data = (s.type === 'sector')
+        ? DISCOUNT_DATA.sectors[s.id]
+        : DISCOUNT_DATA.orientation[s.id];
+      traces.push({
+        x: data.dates, y: data.values.map(function(v) { return v * 100; }),
+        mode: 'lines', name: s.id,
+        line: {color: color, width: 2},
+        connectgaps: false,
+        customdata: data.counts,
+        hovertemplate: '%{x}: %{y:.1f}% (%{customdata} co.)<extra>' + escHtml(s.id) + '</extra>'
+      });
+    }
   });
 
   var layout = {
@@ -367,7 +417,7 @@ function renderChart() {
 
 // Wire up select
 document.getElementById('firm-select').addEventListener('change', function() {
-  addFirm(this.value);
+  addEntry(this.value);
 });
 
 // Initial view: both averages, no firm selected

@@ -47,7 +47,7 @@ h2 { font-size: 1.1rem; color: #222; margin: 0 0 4px 0; }
 <body>
 <div class="chart-wrap">
 <h2>Does the Discount Lead the Yuan?</h2>
-<p class="subtitle">The red line shows how the discount changed. The green line shows how the yuan developed one year later. If both move similarly, there may be a signal in the discount. The red line is shifted forward by one year.</p>
+<p class="subtitle">The red line shows how the discount changed one year earlier. The green line shows how the yuan changed over the past 12 months. If both move similarly, there may be a signal in the discount. The dashed part shows where the signal points for the coming year.</p>
 <div class="toggle-group">
   <button class="toggle-btn active" id="btn-eichler" onclick="switchGroup('eichler')">Eichler original<span class="count">17 companies</span></button>
   <button class="toggle-btn" id="btn-extended" onclick="switchGroup('extended')">Extended<span class="count">190 companies</span></button>
@@ -106,7 +106,7 @@ function makeTraces(g) {
     },
     {
       x: d.yuan_x, y: d.yuan_y,
-      mode: 'lines', name: 'Yuan after (12M change, pos.=stronger)',
+      mode: 'lines', name: 'Yuan (12M change, pos.=stronger)',
       line: {color: C_OHNE, width: 1.5},
       connectgaps: false,
       hovertemplate: '%{x}: %{y:.4f}<extra>Yuan</extra>'

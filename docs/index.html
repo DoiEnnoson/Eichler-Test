@@ -11,6 +11,7 @@ body { margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #2
 .header h1 { font-size: 1.3rem; margin: 0 0 8px 0; }
 .header .datenstand { font-size: 0.8rem; color: #888; margin-bottom: 10px; }
 .header .fazit { font-size: 0.9rem; line-height: 1.6; color: #444; max-width: 760px; }
+.header .fazit p { margin: 0 0 8px 0; }
 .cards { max-width: 900px; margin: 24px auto; padding: 0 16px; }
 .card { background: #fff; border-radius: 6px; border: 1px solid #e0e0e0;
          margin-bottom: 28px; padding: 16px 16px 12px 16px; }
@@ -50,7 +51,10 @@ window.addEventListener('message', function(e) {
 <div class="header">
   <h1>Eichler Test: H/A Discount and CNY Forecast</h1>
   <div class="datenstand">Data as of: 23 December 2026 | 17 share pairs (Eichler) + 190 (extended)</div>
-  <div class="fazit">Eichler's results from 2005 to 2009 can be replicated. But the high hit rates at two and five years are not driven by the stocks: without them, the result is virtually identical. At those horizons, the model is simply tracking the yuan's appreciation trend of that era.</div>
+  <div class="fazit"><p>In his paper "Exchange rate expectations and the pricing of Chinese cross-listed stocks" (Journal of Banking &amp; Finance, 2011), Stefan Eichler argued that the price gap between Chinese shares in Hong Kong (H-shares) and on the mainland (A-shares) reveals where investors expect the yuan to go. He found that this gap predicts the yuan-dollar rate better than a random walk or forward rates, at least over long horizons. This project is an attempt to verify that finding.</p>
+<p>Eichler's results from 2005 to 2009 can be replicated. But the high hit rates at two and five years are not driven by the stocks: without them, the result is virtually identical. At those horizons, the model is simply tracking the yuan's appreciation trend of that era.</p>
+<p>As an extension, the calculations were carried forward to the end of 2026. In addition to the 17 of Eichler's 20 H-share pairs used here, 190 further pairs were added, almost every company listed in both markets.</p>
+<p>A simpler signal looks more promising. When H-shares become more expensive relative to A-shares over 12 months, the yuan tends to be stronger one year later. For the 190 added pairs, the direction was right in 78 percent of weeks since 2022, but in only 33 percent between mid-2017 and the end of 2021. Why it failed in those years is an open question.</p></div>
   <div style="margin:8px 0 10px 0;font-size:0.78rem;color:#555;display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
   <span style="display:flex;align-items:center;gap:5px;">
     <svg width="32" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#888" stroke-width="1.5" stroke-dasharray="7,4"/></svg>
@@ -70,44 +74,44 @@ window.addEventListener('message', function(e) {
 <div class="cards">
 <div class="card">
 <div class="iframe-wrap">
-<iframe src="chart_6_voraus.html?v=20270101140502" title="Does the Discount Lead the Yuan?" loading="lazy" onload="resizeIframe(this)"></iframe>
+<iframe src="chart_6_voraus.html?v=20270101143253" title="Does the Discount Lead the Yuan?" loading="lazy" onload="resizeIframe(this)"></iframe>
 </div>
-<a href="chart_6_voraus.html?v=20270101140502" target="_blank" class="open-link">Open full size ↗</a>
-</div>
-
-<div class="card">
-<div class="iframe-wrap">
-<iframe src="chart_1_abschlag_yuan.html?v=20270101140502" title="Discount and Yuan since 2000" loading="lazy" onload="resizeIframe(this)"></iframe>
-</div>
-<a href="chart_1_abschlag_yuan.html?v=20270101140502" target="_blank" class="open-link">Open full size ↗</a>
+<a href="chart_6_voraus.html?v=20270101143253" target="_blank" class="open-link">Open full size ↗</a>
 </div>
 
 <div class="card">
 <div class="iframe-wrap">
-<iframe src="chart_2_abschlag_je_aktie.html?v=20270101140502" title="Discount by Share" loading="lazy" onload="resizeIframe(this)"></iframe>
+<iframe src="chart_1_abschlag_yuan.html?v=20270101143253" title="Discount and Yuan since 2000" loading="lazy" onload="resizeIframe(this)"></iframe>
 </div>
-<a href="chart_2_abschlag_je_aktie.html?v=20270101140502" target="_blank" class="open-link">Open full size ↗</a>
-</div>
-
-<div class="card">
-<div class="iframe-wrap">
-<iframe src="chart_3_nachbau_eichler.html?v=20270101140502" title="Replication vs. Eichler" loading="lazy" onload="resizeIframe(this)"></iframe>
-</div>
-<a href="chart_3_nachbau_eichler.html?v=20270101140502" target="_blank" class="open-link">Open full size ↗</a>
+<a href="chart_1_abschlag_yuan.html?v=20270101143253" target="_blank" class="open-link">Open full size ↗</a>
 </div>
 
 <div class="card">
 <div class="iframe-wrap">
-<iframe src="chart_4_p1p2.html?v=20270101140502" title="Forecast Accuracy: 2009 to Today (Version B)" loading="lazy" onload="resizeIframe(this)"></iframe>
+<iframe src="chart_2_abschlag_je_aktie.html?v=20270101143253" title="Discount by Share" loading="lazy" onload="resizeIframe(this)"></iframe>
 </div>
-<a href="chart_4_p1p2.html?v=20270101140502" target="_blank" class="open-link">Open full size ↗</a>
+<a href="chart_2_abschlag_je_aktie.html?v=20270101143253" target="_blank" class="open-link">Open full size ↗</a>
 </div>
 
 <div class="card">
 <div class="iframe-wrap">
-<iframe src="chart_5_je_aktie.html?v=20270101140502" title="Each Share at One Year (since Stock Connect 2014)" loading="lazy" onload="resizeIframe(this)"></iframe>
+<iframe src="chart_3_nachbau_eichler.html?v=20270101143253" title="Replication vs. Eichler" loading="lazy" onload="resizeIframe(this)"></iframe>
 </div>
-<a href="chart_5_je_aktie.html?v=20270101140502" target="_blank" class="open-link">Open full size ↗</a>
+<a href="chart_3_nachbau_eichler.html?v=20270101143253" target="_blank" class="open-link">Open full size ↗</a>
+</div>
+
+<div class="card">
+<div class="iframe-wrap">
+<iframe src="chart_4_p1p2.html?v=20270101143253" title="Forecast Accuracy: 2009 to Today (Version B)" loading="lazy" onload="resizeIframe(this)"></iframe>
+</div>
+<a href="chart_4_p1p2.html?v=20270101143253" target="_blank" class="open-link">Open full size ↗</a>
+</div>
+
+<div class="card">
+<div class="iframe-wrap">
+<iframe src="chart_5_je_aktie.html?v=20270101143253" title="Each Share at One Year (since Stock Connect 2014)" loading="lazy" onload="resizeIframe(this)"></iframe>
+</div>
+<a href="chart_5_je_aktie.html?v=20270101143253" target="_blank" class="open-link">Open full size ↗</a>
 </div>
 
 </div>

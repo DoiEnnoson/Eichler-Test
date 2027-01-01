@@ -275,8 +275,8 @@ function makeExtendedLollipop(hcode) {
   var firm = ERW_DATA.find(function(r) { return r.h_code === hcode; });
   if (!firm) return makeExtendedScatterTraces();
   return makeLollipopTraces([
-    {name: firm.name, doc_full: firm.doc_full, doc_const: firm.doc_const},
-    {name: 'Average of 129 companies', doc_full: ERW_AVG.doc_full, doc_const: ERW_AVG.doc_const}
+    {name: 'Average of 129 companies', doc_full: ERW_AVG.doc_full, doc_const: ERW_AVG.doc_const},
+    {name: firm.name, doc_full: firm.doc_full, doc_const: firm.doc_const}
   ]);
 }
 
@@ -305,12 +305,15 @@ function makeLayout(group) {
 }
 
 function makeLollipopLayout() {
+  var narrow = (window.innerWidth < 500);
+  var xaxis = {range: X_RANGE, tickformat: '.0%', title: 'Hit rate'};
+  if (narrow) { xaxis.tickvals = [0.4, 0.5, 0.6]; }
   return {
     height: 200,
-    margin: {t: 20, b: 50, l: 260, r: 40},
-    legend: {orientation: 'h', y: -0.28},
+    margin: {t: 20, b: narrow ? 80 : 60, l: narrow ? 90 : 260, r: 20},
+    legend: {orientation: 'h', y: narrow ? -0.44 : -0.34},
     paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-    xaxis: {range: X_RANGE, tickformat: '.0%', title: 'Hit rate'},
+    xaxis: xaxis,
     yaxis: {title: ''},
     shapes: _REF_SHAPE
   };
