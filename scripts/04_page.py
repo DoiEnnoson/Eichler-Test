@@ -869,6 +869,7 @@ function renderChips() {{
   el.querySelectorAll('.chip-remove').forEach(function(btn) {{
     btn.addEventListener('click', function() {{ removeEntry(this.dataset.key); }});
   }});
+  document.getElementById('firm-select').disabled = (selected.length >= 3);
 }}
 
 function renderChart() {{
@@ -1283,10 +1284,15 @@ function makeExtendedScatterTraces() {{
 function makeExtendedLollipop(hcode) {{
   var firm = ERW_DATA.find(function(r) {{ return r.h_code === hcode; }});
   if (!firm) return makeExtendedScatterTraces();
-  return makeLollipopTraces([
+  return makePairTraces([
     {{name: 'Average of 129 companies', doc_full: ERW_AVG.doc_full, doc_const: ERW_AVG.doc_const}},
-    {{name: firm.name, doc_full: firm.doc_full, doc_const: firm.doc_const}}
+    {{name: firm.name,                  doc_full: firm.doc_full,    doc_const: firm.doc_const}}
   ]);
+}}
+
+function makeExtendedLollipopNames(hcode) {{
+  var firm = ERW_DATA.find(function(r) {{ return r.h_code === hcode; }});
+  return ['Average of 129 companies', firm ? firm.name : ''];
 }}
 
 function makeLayout(group) {{
@@ -1313,18 +1319,47 @@ function makeLayout(group) {{
   }}
 }}
 
-function makeLollipopLayout() {{
+function makePairTraces(items) {{
+  var lines = items.map(function(r, i) {{
+    return {{type:'scatter', mode:'lines',
+      x:[r.doc_const, r.doc_full], y:[i, i],
+      line:{{color:C_GRAY, width:1}}, showlegend:false, hoverinfo:'skip'}};
+  }});
+  var names = items.map(function(r) {{ return r.name; }});
+  return lines.concat([
+    {{x: items.map(function(r) {{ return r.doc_full; }}),
+      y: items.map(function(_, i) {{ return i; }}),
+      mode:'markers', name:'with stocks',
+      marker:{{color:C_MIT, size:10, symbol:'circle'}},
+      customdata: names,
+      hovertemplate:'%{{customdata}}: %{{x:.3f}}<extra>with stocks</extra>'}},
+    {{x: items.map(function(r) {{ return r.doc_const; }}),
+      y: items.map(function(_, i) {{ return i; }}),
+      mode:'markers', name:'without stocks',
+      marker:{{color:C_OHNE, size:10, symbol:'diamond'}},
+      customdata: names,
+      hovertemplate:'%{{customdata}}: %{{x:.3f}}<extra>without stocks</extra>'}}
+  ]);
+}}
+
+function makePairLayout(names) {{
   var narrow = (window.innerWidth < 500);
   var xaxis = {{range: X_RANGE, tickformat: '.0%', title: 'Hit rate'}};
   if (narrow) {{ xaxis.tickvals = [0.4, 0.5, 0.6]; }}
+  var annotations = names.map(function(name, i) {{
+    return {{x: X_RANGE[0], y: i, xref: 'x', yref: 'y',
+             text: name, xanchor: 'left', yanchor: 'bottom',
+             showarrow: false, font: {{size: 11, color: '#222'}}}};
+  }});
   return {{
-    height: 200,
-    margin: {{t: 20, b: narrow ? 80 : 60, l: narrow ? 90 : 260, r: 20}},
-    legend: {{orientation: 'h', y: narrow ? -0.44 : -0.34}},
+    height: 300,
+    margin: {{t: 20, b: 110, l: 20, r: 20}},
+    legend: {{orientation: 'h', y: -0.40}},
     paper_bgcolor: '#fff', plot_bgcolor: '#fff',
     xaxis: xaxis,
-    yaxis: {{title: ''}},
-    shapes: _REF_SHAPE
+    yaxis: {{range: [-0.4, 1.8], showticklabels: false, title: ''}},
+    shapes: _REF_SHAPE,
+    annotations: annotations
   }};
 }}
 
@@ -1347,7 +1382,8 @@ document.getElementById('erw-select').addEventListener('change', function() {{
   if (!hcode) {{
     Plotly.react('chart', makeExtendedScatterTraces(), makeLayout('extended'), {{responsive: true}});
   }} else {{
-    Plotly.react('chart', makeExtendedLollipop(hcode), makeLollipopLayout(), {{responsive: true}});
+    Plotly.react('chart', makeExtendedLollipop(hcode),
+                 makePairLayout(makeExtendedLollipopNames(hcode)), {{responsive: true}});
   }}
   setTimeout(sendH, 80);
 }});
@@ -1443,7 +1479,9 @@ body {{ margin: 0; background: #f8f8f8; font-family: Arial, sans-serif; color: #
 .header {{ background: #fff; border-bottom: 1px solid #ddd; padding: 20px 24px; }}
 .header h1 {{ font-size: 1.3rem; margin: 0 0 8px 0; }}
 .header .datenstand {{ font-size: 0.8rem; color: #888; margin-bottom: 10px; }}
-.header .fazit {{ font-size: 0.9rem; line-height: 1.6; color: #444; max-width: 760px; }}
+.header h2 {{ font-size: 1.0rem; color: #222; margin: 0 0 8px 0; }}
+.header .section-events {{ margin-top: 22px; }}
+.header .fazit {{ font-size: 0.85rem; line-height: 1.5; color: #444; max-width: 760px; }}
 .header .fazit p {{ margin: 0 0 8px 0; }}
 .cards {{ max-width: 900px; margin: 24px auto; padding: 0 16px; }}
 .card {{ background: #fff; border-radius: 6px; border: 1px solid #e0e0e0;
@@ -1484,7 +1522,9 @@ window.addEventListener('message', function(e) {{
 <div class="header">
   <h1>Eichler Test: H/A Discount and CNY Forecast</h1>
   <div class="datenstand">Data as of: {last_date.strftime("%d %B %Y")} | 17 share pairs (Eichler) + 190 (extended)</div>
+  <h2>Introduction</h2>
   <div class="fazit">{_fazit_html}</div>
+  <h2 class="section-events">Key events</h2>
   {EVENTS_LEGEND}
 </div>
 <div class="cards">

@@ -341,6 +341,7 @@ function renderChips() {
   el.querySelectorAll('.chip-remove').forEach(function(btn) {
     btn.addEventListener('click', function() { removeEntry(this.dataset.key); });
   });
+  document.getElementById('firm-select').disabled = (selected.length >= 3);
 }
 
 function renderChart() {
